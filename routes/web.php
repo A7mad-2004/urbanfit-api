@@ -28,7 +28,7 @@ Route::post('logout',[ authController::class,'logout' ])->name('logout');
 Route::get('auth/google', [authgoogleController::class, 'redirect'])->name('auth.google');
 Route::get('auth/google/callback', [authgoogleController::class, 'callback'])->name('auth.google.callback');
 // landing page
-Route::get('landing', [landingController::class, 'landing'])->name('landing');
+Route::get('UrbanFit', [landingController::class, 'landing'])->name('landing');
 // shop
 Route::get('shop', [shopController::class, 'index'])->name('shop');
 // admin

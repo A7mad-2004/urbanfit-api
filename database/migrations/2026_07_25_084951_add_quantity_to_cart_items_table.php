@@ -11,12 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('cart_items', function (Blueprint $table) {
-            //
-            Schema::table('cart_items', function (Blueprint $table) {
-                $table->integer('quantity')->default(1)->after('size');
-            });
-        });
+       Schema::table('cart_items', function (Blueprint $table) {
+        if (!Schema::hasColumn('cart_items', 'quantity')) {
+            $table->integer('quantity')->default(1)->after('size');
+        }
+    });
     }
 
     /**
