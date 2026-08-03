@@ -60,3 +60,5 @@ php artisan migrate
 npm install
 npm run dev   # أو: composer run dev لتشغيل السيرفر + الطابور + اللوجات + Vite مع بعض
 ```
+
+للدخول على لوحة تحكم الأدمن لازم يكون عند المستخدم `role = admin` بجدول `users`، وبعدها الدخول على مسار `/dashboard`.
