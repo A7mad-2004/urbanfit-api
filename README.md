@@ -1,59 +1,62 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# UrbanFit
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+متجر إلكتروني (E-commerce) لبيع الأحذية، مبني بـ Laravel، فيه واجهة للزبائن للتصفح والشراء، ولوحة تحكم كاملة للأدمن لإدارة المتجر.
 
-## About Laravel
+## فكرة المشروع
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+UrbanFit منصة بيع أحذية أونلاين: الزبون بيتصفح المنتجات حسب التصنيف، يضيفها للسلة (مع اختيار المقاس والكمية)، يطبق كوبون خصم، ويكمل الطلب. الأدمن من جهته إله لوحة تحكم منفصلة (`/dashboard`) لإدارة المنتجات والتصنيفات والطلبات والكوبونات ومتابعة العملاء.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## التقنيات المستخدمة
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Backend:** PHP 8.2+ / Laravel 12
+- **Frontend:** Blade Templates + CSS (بدون فرونت إند فريمورك)، Vite + Tailwind CSS 4 لأدوات البناء
+- **Database:** Eloquent ORM (افتراضياً SQLite حسب `.env.example`، وقابل للتبديل لأي قاعدة بيانات يدعمها Laravel)
+- **المصادقة (Auth):** تسجيل دخول/تسجيل عادي + تسجيل دخول عبر Google (Laravel Socialite)
+- **مكتبات واجهة:** Font Awesome (أيقونات)، AOS (أنيميشن ظهور العناصر)، Chart.js (رسوم بيانية بلوحة تحكم الأدمن)
+- **أدوات تطوير:** Laravel Pint (تنسيق كود)، Pail (لوجات لحظية)، Sail، PHPUnit للاختبارات
 
-## Learning Laravel
+## البنية العامة
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+المشروع مقسوم لواجهتين رئيسيتين تحت `app/Http/Controllers`:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 1. واجهة الزبون (`Controllers/User`)
+- `landingController` — الصفحة الرئيسية
+- `shopController` — صفحة تصفح المنتجات
+- `UserProductController` — عرض تفاصيل منتج
+- `cartController` — إدارة سلة المشتريات (إضافة/حذف/تفريغ، تطبيق كوبون)
+- `orderController` — إنشاء ومتابعة الطلبات
+- `profileController` — تعديل بيانات الحساب وكلمة المرور
 
-## Laravel Sponsors
+### 2. لوحة تحكم الأدمن (`Controllers/Admin`)
+- `dasboardController` — الصفحة الرئيسية للوحة التحكم (إحصائيات عامة)
+- `productController` — CRUD كامل للمنتجات
+- `categoryController` — CRUD للتصنيفات
+- `couponController` — CRUD لكوبونات الخصم
+- `adminOrderController` — عرض الطلبات وتحديث حالتها (قيد المراجعة / مقبول / مرفوض / مرجع)
+- `customerController` — عرض قائمة العملاء وتفاصيل كل عميل (عدد الطلبات، عدد المنتجات المشتراة، إجمالي المشتريات — محسوبة مباشرة عبر علاقات Eloquent بدون تخزين أعمدة إضافية)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+لوحة الأدمن محمية بـ middleware مزدوج: `auth` + `admin` (يتحقق من عمود `role` بجدول `users`، القيم الممكنة `admin` أو `user`).
 
-### Premium Partners
+## نماذج البيانات (Models) الأساسية
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+| Model | الوصف |
+|---|---|
+| `User` | المستخدم (زبون أو أدمن حسب `role`)، إله علاقات `orders`, `cart`, `orderItems` |
+| `Product` | المنتج (السعر، الكمية، المقاس، الحالة، مميز أو لا) مرتبط بـ `Category` |
+| `ProductImage` | صور إضافية للمنتج |
+| `Category` | تصنيف المنتجات |
+| `Cart` / `CartItem` | سلة المستخدم ومحتوياتها |
+| `Order` / `OrderItem` | الطلب ومحتوياته، مرتبط بكوبون اختياري وعنوان شحن |
+| `Coupon` | كوبونات الخصم (نسبة الخصم، حد الاستخدام، عدد مرات الاستخدام) |
+| `Brand` | ماركة المنتج |
 
-## Contributing
+## التشغيل محلياً
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+npm install
+npm run dev   # أو: composer run dev لتشغيل السيرفر + الطابور + اللوجات + Vite مع بعض
+```
