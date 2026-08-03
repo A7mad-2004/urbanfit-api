@@ -6,7 +6,7 @@
 @section('content')
 
 <div class="form-container" data-aos="fade-up">
-    <form action="{{ route('admin.product.store') }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('products.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         <div class="form-grid">
@@ -105,7 +105,7 @@
         </div>
 
         <div class="form-actions">
-            <a href="{{ route('index.product') }}" class="btn-cancel">إلغاء</a>
+            <a href="{{ route('products.index') }}" class="btn-cancel">إلغاء</a>
             <button type="submit" class="btn-submit">
                 <i class="fas fa-save"></i> حفظ المنتج
             </button>
@@ -132,7 +132,7 @@
         height: 100px;
         object-fit: cover;
         border-radius: 12px;
-        border: 1px solid rgba(255,255,255,0.06);
+        border: 1px solid #e7e9f2;
     }
 </style>
 

@@ -40,7 +40,12 @@ class authgoogleController extends Controller
 
             Auth::login($user);
             session()->regenerate();
-            return redirect()->route('landing');
+            return match (trim(Auth::user()->role)) {
+                'admin' => redirect()->intended(route('admin.dashboard')),
+                'user' => redirect()->intended(route('landing')),
+                default => tap(redirect()->route('login'), fn () => Auth::logout())
+                    ->with('error', 'حسابك غير مصرح له بالدخول.'),
+            };
         } catch (\Exception $e) {
             Log::error('Google user save/login failed: ' . $e->getMessage());
             return redirect()->route('login')->with('error', 'فشل حفظ أو تسجيل الدخول باستخدام جوجل.');

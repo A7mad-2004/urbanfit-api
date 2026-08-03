@@ -26,7 +26,7 @@
         <div class="product-detail-grid">
             <!-- ===== صورة المنتج ===== -->
             <div class="product-gallery">
-                @if($product->image_path)
+                @if( $product->image_path )
                     <img src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}" class="main-image">
                 @else
                     <div class="no-image">
@@ -136,20 +136,19 @@
                                         الكمية
                                     </label>
                                     <div class="quantity-selector">
-                                        <input type="number" name="quantity">
+                                        <input type="number" name="quantity" value="1" min="1">
                                     </div>
                                 </div>
                             </div>
 {{--                            <input type="hidden" name="product_id" value="{{ $product->id }}">--}}
-                            <button   type="submit" class="btn-add-cart disable"  >
-                                <i class="fas fa-shopping-cart"></i> أضف إلى السلة
-                            </button>
-                            <hr>
-                            <a href="{{ route('cart.index') }}" class="btn-add-cart disable" style="margin-right: 20px">
-                                <i class="fas fa-shopping-cart"></i>
-                            </a>
-
-
+                            <div class="cart-actions-row">
+                                <button type="submit" class="btn-add-cart">
+                                    <i class="fas fa-shopping-cart"></i> أضف إلى السلة
+                                </button>
+                                <a href="{{ route('cart.index') }}" class="btn-view-cart" title="عرض السلة">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </a>
+                            </div>
                         </form>
 
                     @else
@@ -403,10 +402,14 @@
     }
 
     .product-actions-detail {
-        display: flex;
-        gap: 15px;
-        align-items: center;
         margin: 30px 0;
+    }
+
+    .cart-actions-row {
+        display: flex;
+        gap: 12px;
+        align-items: stretch;
+        margin-top: 20px;
     }
 
     .quantity-selector {
@@ -445,6 +448,10 @@
 
     .btn-add-cart {
         flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
         padding: 14px 30px;
         border: none;
         border-radius: 12px;
@@ -454,16 +461,46 @@
         font-size: 1rem;
         cursor: pointer;
         transition: 0.3s;
+        text-decoration: none;
     }
 
     .btn-add-cart:hover {
         transform: translateY(-2px);
         box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        color: #fff;
     }
 
     .btn-add-cart.disabled {
+        width: 100%;
         opacity: 0.4;
         cursor: not-allowed;
+    }
+
+    .btn-add-cart.disabled:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .btn-view-cart {
+        flex-shrink: 0;
+        width: 54px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.03);
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 1.15rem;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+
+    .btn-view-cart:hover {
+        border-color: #667eea;
+        color: #667eea;
+        background: rgba(102, 126, 234, 0.1);
+        transform: translateY(-2px);
     }
 
     .product-meta {
@@ -722,17 +759,22 @@
     }
 
     @media (max-width: 768px) {
-        .product-actions-detail {
-            flex-direction: column;
+        .quantity-selector {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .cart-actions-row {
+            flex-wrap: wrap;
         }
 
         .btn-add-cart {
             width: 100%;
         }
 
-        .quantity-selector {
-            width: 100%;
-            justify-content: center;
+        .btn-view-cart {
+            flex: 1;
+            width: auto;
         }
 
         .related-grid {
@@ -822,6 +864,18 @@
 
     .quantity-selector input {
         color: #1f2937;
+    }
+
+    .btn-view-cart {
+        border-color: #e7e9f2;
+        background: #fff;
+        color: #6b7280;
+    }
+
+    .btn-view-cart:hover {
+        border-color: #667eea;
+        color: #667eea;
+        background: rgba(102, 126, 234, 0.08);
     }
 </style>
 

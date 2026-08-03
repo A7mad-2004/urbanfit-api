@@ -42,16 +42,14 @@ class shopController extends Controller
             ->when($tab === 'featured', function (Builder $query) {
                 $query->where('is_featured', true);
             })
-            ->when($sort === 'price_asc', function (Builder $query) {
-                $query->orderBy('price', 'asc');
+            ->when($sort === 'asc'?? 'desc', function (Builder $query) use ($sort) {
+                $query->orderBy('price', $sort);
             })
-            ->when($sort === 'price_desc', function (Builder $query) {
-                $query->orderBy('price', 'desc');
-            })
+         
             ->when($sort === 'latest', function (Builder $query) {
                 $query->latest();
             })
-            ->paginate(4)
+            ->paginate(10)
             ->withQueryString();
 
         $categories = Category::query()->get();

@@ -9,6 +9,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('landing.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 <body>
 
@@ -116,14 +117,27 @@
                             @csrf
                            <div class="coupon-section">
                             <div class="coupon-box">
+                                <div class="address-group">
+                                    <label for="address">عنوان التوصيل</label>
+                                    <textarea id="address" name="address" class="address-input" placeholder="ادخل عنوانك بالتفصيل (المدينة، الحي، الشارع...)" required>{{ old('address') }}</textarea>
+                                    @error('address')
+                                        <div class="address-error">{{ $message }}</div>
+                                    @enderror
+                                </div>
                                 <div class="coupon-input-group">
                                     <input type="text" id="coupon-code" placeholder="كود الخصم (اختياري)"   class="coupon-input" name="coupon_code">
-                                    <input type="number" hidden="hidden" value="{{$total}}" name="total">
-                                    <button type="submit"  class="btn-checkout" >
-                                        <i class="fas fa-credit-card"></i>  إتمام الطلب
+                                    <input type="number" hidden="hidden" value="{{$total}}" name="total" id="cart-total">
+                                    <button type="button" id="check-coupon-btn" class="coupon-apply-btn">
+                                        <i class="fas fa-tag"></i> تحقق من الكود
                                     </button>
-
                                 </div>
+
+                                <div id="coupon-result" class="coupon-result"></div>
+
+                                <button type="submit" class="btn-checkout" style="width:100%; margin-top:15px;">
+                                    <i class="fas fa-credit-card"></i>  إتمام الطلب
+                                </button>
+
                                 <hr>
                                 @if(session()->has('error'))
                                     <div class="alert-error">
@@ -271,6 +285,50 @@
             display: flex;
             gap: 12px;
             align-items: center;
+        }
+
+        .address-group {
+            margin-bottom: 18px;
+        }
+
+        .address-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #1f2937;
+        }
+
+        .address-input {
+            width: 100%;
+            padding: 12px 18px;
+            border: 1.5px solid #e7e9f2;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            background: #f7f8fc;
+            color: #1f2937;
+            transition: all 0.3s ease;
+            outline: none;
+            resize: vertical;
+            min-height: 70px;
+            font-family: inherit;
+        }
+
+        .address-input:focus {
+            border-color: #667eea;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .address-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .address-error {
+            margin-top: 6px;
+            font-size: 0.85rem;
+            color: #f5576c;
+            font-weight: 600;
         }
 
         .coupon-input {
@@ -787,10 +845,51 @@
     </style>
 <script>
     document.getElementById('checkoutForm').addEventListener('keyup', function(e) {
-        if (e.key === 'Enter') {
+        if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
             e.preventDefault();
             this.submit();
         }
+    });
+
+    document.getElementById('check-coupon-btn').addEventListener('click', function () {
+        const code = document.getElementById('coupon-code').value.trim();
+        const total = document.getElementById('cart-total').value;
+        const resultBox = document.getElementById('coupon-result');
+
+        if (!code) {
+            resultBox.className = 'coupon-result error';
+            resultBox.innerHTML = '<div class="result-row"><span>الرجاء إدخال كود الخصم</span></div>';
+            return;
+        }
+
+        resultBox.className = 'coupon-result';
+        resultBox.innerHTML = '';
+
+        fetch('{{ route('cart.applyCoupon') }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            },
+            body: JSON.stringify({ coupon_code: code, total: total }),
+        })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                if (data.valid) {
+                    resultBox.className = 'coupon-result success';
+                    resultBox.innerHTML =
+                        '<div class="result-row"><span>قيمة الخصم:</span><strong>' + data.discount + ' شيكل</strong></div>' +
+                        '<div class="result-row result-total"><span>الإجمالي بعد الخصم:</span><strong>' + data.new_total + ' شيكل</strong></div>';
+                } else {
+                    resultBox.className = 'coupon-result error';
+                    resultBox.innerHTML = '<div class="result-row"><span>' + data.message + '</span></div>';
+                }
+            })
+            .catch(function () {
+                resultBox.className = 'coupon-result error';
+                resultBox.innerHTML = '<div class="result-row"><span>حدث خطأ أثناء التحقق من الكوبون</span></div>';
+            });
     });
 </script>
 

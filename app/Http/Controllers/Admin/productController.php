@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Storage;
 
 class productController extends Controller
 {
@@ -64,7 +65,7 @@ class productController extends Controller
         $Product->image_path = $imagePath;
         $Product->is_featured = $request->boolean('is_featured');
         $Product->save();
-        return redirect()->route('index.product')->with('success','Product created successfully');
+        return redirect()->route('products.index')->with('success','Product created successfully');
         
        
         
@@ -108,7 +109,7 @@ class productController extends Controller
             'is_featured' => $request->boolean('is_featured'),
         ]);
 
-        return redirect()->route('index.product')->with('success', 'Product updated successfully');
+        return redirect()->route('products.index')->with('success', 'Product updated successfully');
     }
 
     public function show($id)
@@ -117,47 +118,21 @@ class productController extends Controller
         return view('product.show',compact('product'));
 
     }
+    public function destroy($id)
+    {
+        $product = Product::findOrFail($id);
+          if($product->orderItem){
+            return redirect()->back()->with('error', 'هذا المنتج موجود فعليا في طلبات لا يمكن حذفو');
+          }
+        if ($product->image_path && Storage::disk('Product')->exists($product->image_path)) {
+            Storage::disk('Product')->delete($product->image_path);
+        }
+
+        $product->delete();
+
+        return redirect()->route('products.index')->with('success', 'Product deleted successfully');
+    }
    
 
     
-
-//     public function update(Request $request, $id )
-//     {
-
-//         // 1. Validation بدون required للصورة
-//         $validated = $request->validate([
-//             'name' => 'required',
-//             'cuntry' => 'required',
-//             'city' => 'required',
-//             'description' => 'required',
-//             'destination_image' => 'nullable|image|max:2048', // nullable مش required
-//             'is_active' => 'nullable',
-//         ]);
-
-//         // 2. Find the destination
-//         $destination = Destination::findOrFail($id);
-
-//         // 3. Handle image ONLY if new image uploaded
-//         $imagePath = $destination->image; // Keep old image by default
-
-//         if ($request->hasFile('destination_image')) {
-//             $imagePath = image_upload($request->file('destination_image'), 'destination');
-//         }
-
-//         // 4. Handle is_active
-//         $isActive = $request->has('is_active')? true : false;
-
-//         // 5. Update
-//         $destination->update([
-//             'name' => $validated['name'],
-//             'cuntry' => $validated['cuntry'],
-//             'city' => $validated['city'],
-//             'description' => $validated['description'],
-//             'image' => $imagePath, // Use existing or new image
-//             'is_active' => $isActive,
-//         ]);
-
-//         return redirect()->route('destinations.index')->with('success', 'Destination updated successfully');
-//     }
-//     
 }

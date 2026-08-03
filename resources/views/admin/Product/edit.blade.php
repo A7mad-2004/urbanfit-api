@@ -6,7 +6,7 @@
 @section('content')
 
 <div class="form-container" data-aos="fade-up">
-    <form action="{{ route('admin.product.update', $product->id) }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('products.update', $product->id) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -122,7 +122,7 @@
         </div>
 
         <div class="form-actions">
-            <a href="{{ route('index.product') }}" class="btn-cancel">إلغاء</a>
+            <a href="{{ route('products.index') }}" class="btn-cancel">إلغاء</a>
             <button type="submit" class="btn-submit">
                 <i class="fas fa-save"></i> تحديث المنتج
             </button>
@@ -139,15 +139,15 @@
     }
 
     .helper-text {
-        color: rgba(255,255,255,0.3);
+        color: #9ca3af;
         font-size: 0.8rem;
         margin-top: 5px;
         display: block;
     }
 
     .current-image {
-        background: rgba(255,255,255,0.02);
-        border: 1px solid rgba(255,255,255,0.05);
+        background: #f7f8fc;
+        border: 1px solid #e7e9f2;
         border-radius: 12px;
         padding: 15px;
         display: flex;
@@ -160,21 +160,21 @@
         height: 100px;
         object-fit: cover;
         border-radius: 8px;
-        border: 1px solid rgba(255,255,255,0.05);
+        border: 1px solid #e7e9f2;
     }
 
     .current-image p {
-        color: rgba(255,255,255,0.4);
+        color: #6b7280;
         font-size: 0.85rem;
         word-break: break-all;
     }
 
     .no-image-text {
-        color: rgba(255,255,255,0.2);
+        color: #9ca3af;
         padding: 15px;
-        background: rgba(255,255,255,0.02);
+        background: #f7f8fc;
         border-radius: 12px;
-        border: 1px dashed rgba(255,255,255,0.05);
+        border: 1px dashed #d1d5db;
     }
 
     #imagePreview {
@@ -189,7 +189,7 @@
         height: 100px;
         object-fit: cover;
         border-radius: 12px;
-        border: 1px solid rgba(255,255,255,0.06);
+        border: 1px solid #e7e9f2;
     }
 </style>
 

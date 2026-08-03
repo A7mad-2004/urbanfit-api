@@ -41,7 +41,10 @@ use Illuminate\Support\Facades\Auth;
                     </a>
                     @if(Auth::check())
                     <a href="{{ route('order.index') }}" class="cart-icon" title="طلباتي">
-                        <i class="fas fa-box"></i> طلباتي 
+                        <i class="fas fa-box"></i> طلباتي
+                    </a>
+                    <a href="{{ route('profile.edit') }}" class="profile-icon" title="حسابي">
+                        <i class="fas fa-user"></i>
                     </a>
                     @endif
                     @if(!Auth::check())
@@ -116,8 +119,8 @@ use Illuminate\Support\Facades\Auth;
 
                 <select name="sort" class="filter-select" onchange="this.form.submit()">
                     <option value="latest" @selected($sort === 'latest')>الأحدث</option>
-                    <option value="price_asc" @selected($sort === 'price_asc')>السعر: من الأقل للأعلى</option>
-                    <option value="price_desc" @selected($sort === 'price_desc')>السعر: من الأعلى للأقل</option>
+                    <option value="asc" @selected($sort === 'asc')>السعر: من الأقل للأعلى</option>
+                    <option value="desc" @selected($sort === 'desc')>السعر: من الأعلى للأقل</option>
                 </select>
 
                 <button type="submit" class="btn-primary filter-submit">
@@ -400,6 +403,12 @@ use Illuminate\Support\Facades\Auth;
             padding-top: 30px;
         }
 
+        @media (min-width: 769px) {
+            .shop-products .products-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
         .shop-results-count {
             color: rgba(255, 255, 255, 0.4);
             font-size: 0.9rem;
@@ -451,40 +460,68 @@ use Illuminate\Support\Facades\Auth;
             justify-content: center;
         }
 
-        .pagination-wrapper .pagination {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            list-style: none;
+        .pagination-wrapper nav {
+            width: 100%;
         }
 
-        .pagination-wrapper .pagination li a,
-        .pagination-wrapper .pagination li span {
-            display: inline-block;
-            padding: 10px 18px;
-            border-radius: 12px;
+        .pagination-wrapper nav > div:first-child {
+            display: none;
+        }
+
+        .pagination-wrapper nav > div:last-child {
+            display: flex !important;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .pagination-wrapper nav p {
+            display: none;
+        }
+
+        .pagination-wrapper nav span.inline-flex {
+            display: inline-flex;
+            gap: 8px;
+        }
+
+        .pagination-wrapper nav a[class*="items-center"],
+        .pagination-wrapper nav span[class*="items-center"] {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+            height: 40px;
+            padding: 0 14px;
+            border-radius: 10px;
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.08);
             color: rgba(255, 255, 255, 0.5);
-            transition: 0.3s;
+            font-size: 0.85rem;
             text-decoration: none;
+            transition: 0.3s;
         }
 
-        .pagination-wrapper .pagination li.active span {
+        .pagination-wrapper nav a[class*="items-center"]:hover {
+            background: rgba(102, 126, 234, 0.15);
+            border-color: #667eea;
+            color: #fff;
+        }
+
+        .pagination-wrapper nav span[aria-current] span[class*="items-center"] {
             background: linear-gradient(135deg, #667eea, #764ba2);
             color: #fff;
             border-color: transparent;
         }
 
-        .pagination-wrapper .pagination li.disabled span {
+        .pagination-wrapper nav span[aria-disabled] span[class*="items-center"] {
             opacity: 0.3;
             cursor: not-allowed;
         }
 
-        .pagination-wrapper .pagination li a:hover {
-            background: rgba(102, 126, 234, 0.15);
-            border-color: #667eea;
-            color: #fff;
+        .pagination-wrapper nav svg {
+            width: 16px;
+            height: 16px;
         }
 
         /* ===== RESPONSIVE ===== */
@@ -508,6 +545,11 @@ use Illuminate\Support\Facades\Auth;
 
             .filter-reset {
                 justify-content: center;
+            }
+
+            .pagination-wrapper nav > div:last-child {
+                flex-direction: column;
+                text-align: center;
             }
         }
 
@@ -550,6 +592,16 @@ use Illuminate\Support\Facades\Auth;
 
         .cart-icon:hover {
             color: #667eea;
+        }
+
+        .profile-icon {
+            background: rgba(31,41,55,0.06);
+            color: #1f2937;
+        }
+
+        .profile-icon:hover {
+            background: #667eea;
+            color: #fff;
         }
 
         .breadcrumb,
@@ -678,14 +730,14 @@ use Illuminate\Support\Facades\Auth;
             color: #6b7280;
         }
 
-        .pagination-wrapper .pagination li a,
-        .pagination-wrapper .pagination li span {
+        .pagination-wrapper nav a[class*="items-center"],
+        .pagination-wrapper nav span[class*="items-center"] {
             background: #fff;
             border: 1px solid #e7e9f2;
             color: #6b7280;
         }
 
-        .pagination-wrapper .pagination li a:hover {
+        .pagination-wrapper nav a[class*="items-center"]:hover {
             background: #f7f8fc;
             border-color: #667eea;
             color: #667eea;

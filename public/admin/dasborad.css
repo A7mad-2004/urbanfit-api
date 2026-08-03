@@ -11,8 +11,8 @@
 
 body {
     font-family: 'Inter', sans-serif;
-    background: #0a0a0f;
-    color: #fff;
+    background: #f7f8fc;
+    color: #1f2937;
     overflow-x: hidden;
 }
 
@@ -27,10 +27,10 @@ a {
     min-height: 100vh;
 }
 
-/* ===== SIDEBAR ===== */
+/* ===== SIDEBAR (stays dark) ===== */
 .sidebar {
     width: 270px;
-    background: rgba(255, 255, 255, 0.02);
+    background: #0a0a0f;
     border-left: 1px solid rgba(255, 255, 255, 0.05);
     padding: 30px 20px;
     position: fixed;
@@ -45,6 +45,7 @@ a {
 .sidebar-brand {
     font-size: 1.6rem;
     font-weight: 800;
+    color: #fff;
     padding-bottom: 30px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     margin-bottom: 30px;
@@ -113,15 +114,17 @@ a {
     justify-content: space-between;
     align-items: center;
     padding: 15px 25px;
-    background: rgba(255, 255, 255, 0.02);
+    background: #fff;
     border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid #e7e9f2;
+    box-shadow: 0 4px 15px rgba(31, 41, 55, 0.03);
     margin-bottom: 30px;
 }
 
 .topbar h1 {
     font-size: 1.5rem;
     font-weight: 700;
+    color: #1f2937;
 }
 
 .topbar-right {
@@ -133,13 +136,13 @@ a {
 .topbar-right .notification {
     position: relative;
     font-size: 1.2rem;
-    color: rgba(255, 255, 255, 0.6);
+    color: #6b7280;
     transition: 0.3s;
     cursor: pointer;
 }
 
 .topbar-right .notification:hover {
-    color: #fff;
+    color: #1f2937;
 }
 
 .topbar-right .notification .dot {
@@ -173,6 +176,7 @@ a {
     display: flex;
     align-items: center;
     justify-content: center;
+    color: #fff;
     font-weight: 700;
     font-size: 1.1rem;
     cursor: pointer;
@@ -188,7 +192,7 @@ a {
     display: none;
     background: none;
     border: none;
-    color: #fff;
+    color: #1f2937;
     font-size: 1.5rem;
     cursor: pointer;
 }
@@ -202,8 +206,9 @@ a {
 }
 
 .stat-card {
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: #fff;
+    border: 1px solid #e7e9f2;
+    box-shadow: 0 4px 15px rgba(31, 41, 55, 0.03);
     border-radius: 20px;
     padding: 25px 22px;
     display: flex;
@@ -213,7 +218,8 @@ a {
 }
 
 .stat-card:hover {
-    border-color: rgba(102, 126, 234, 0.2);
+    border-color: rgba(102, 126, 234, 0.3);
+    box-shadow: 0 15px 35px rgba(31, 41, 55, 0.08);
     transform: translateY(-4px);
 }
 
@@ -224,6 +230,7 @@ a {
     display: flex;
     align-items: center;
     justify-content: center;
+    color: #fff;
     font-size: 1.5rem;
     flex-shrink: 0;
 }
@@ -231,10 +238,11 @@ a {
 .stat-info h3 {
     font-size: 1.6rem;
     font-weight: 700;
+    color: #1f2937;
 }
 
 .stat-info p {
-    color: rgba(255, 255, 255, 0.4);
+    color: #6b7280;
     font-size: 0.85rem;
     margin: 2px 0 8px;
 }
@@ -265,8 +273,9 @@ a {
 }
 
 .chart-card {
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: #fff;
+    border: 1px solid #e7e9f2;
+    box-shadow: 0 4px 15px rgba(31, 41, 55, 0.03);
     border-radius: 20px;
     padding: 25px;
 }
@@ -281,14 +290,15 @@ a {
 .chart-header h3 {
     font-size: 1rem;
     font-weight: 600;
+    color: #1f2937;
 }
 
 .chart-header select {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #f7f8fc;
+    border: 1px solid #e7e9f2;
     border-radius: 10px;
     padding: 8px 14px;
-    color: rgba(255, 255, 255, 0.6);
+    color: #374151;
     font-size: 0.8rem;
     outline: none;
     cursor: pointer;
@@ -310,8 +320,9 @@ a {
 
 /* ===== RECENT ORDERS ===== */
 .recent-orders {
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: #fff;
+    border: 1px solid #e7e9f2;
+    box-shadow: 0 4px 15px rgba(31, 41, 55, 0.03);
     border-radius: 20px;
     padding: 25px;
 }
@@ -326,10 +337,11 @@ a {
 .section-header h3 {
     font-size: 1.1rem;
     font-weight: 600;
+    color: #1f2937;
 }
 
 .view-all {
-    color: rgba(255, 255, 255, 0.4);
+    color: #6b7280;
     font-size: 0.85rem;
     transition: 0.3s;
 }
@@ -348,44 +360,54 @@ table {
 }
 
 thead th {
-    text-align: left;
+    text-align: right;
     padding: 12px 15px;
-    color: rgba(255, 255, 255, 0.3);
+    color: #6b7280;
     font-weight: 500;
     font-size: 0.8rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid #e7e9f2;
 }
 
 tbody td {
+    text-align: right;
     padding: 14px 15px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid #f0f1f6;
     font-size: 0.9rem;
+    color: #1f2937;
 }
 
 tbody tr:hover {
-    background: rgba(255, 255, 255, 0.02);
+    background: #f7f8fc;
+}
+
+.table-empty {
+    text-align: center;
+    color: #9ca3af;
+    padding: 30px 15px;
 }
 
 .status {
+    display: inline-block;
     padding: 4px 14px;
     border-radius: 20px;
     font-size: 0.75rem;
     font-weight: 600;
 }
 
-.status.delivered {
+/* order statuses, matching the real orders.status values (Arabic) */
+.status.مقبول {
     background: rgba(67, 233, 123, 0.15);
-    color: #43e97b;
+    color: #16a34a;
 }
 
-.status.processing {
-    background: rgba(79, 172, 254, 0.15);
-    color: #4facfe;
-}
-
-.status.pending {
+.status.مرفوض {
     background: rgba(245, 87, 108, 0.15);
     color: #f5576c;
+}
+
+.status.قيد_المراجعة {
+    background: rgba(245, 158, 11, 0.15);
+    color: #d97706;
 }
 
 /* ===== PRODUCTS MANAGEMENT ===== */
@@ -408,19 +430,19 @@ tbody tr:hover {
 .search-box {
     display: flex;
     align-items: center;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: #fff;
+    border: 1px solid #e7e9f2;
     border-radius: 14px;
     padding: 0 16px;
     transition: 0.3s;
 }
 
 .search-box:focus-within {
-    border-color: rgba(102, 126, 234, 0.3);
+    border-color: rgba(102, 126, 234, 0.4);
 }
 
 .search-box i {
-    color: rgba(255, 255, 255, 0.2);
+    color: #9ca3af;
     margin-left: 12px;
 }
 
@@ -428,22 +450,22 @@ tbody tr:hover {
     background: transparent;
     border: none;
     padding: 14px 0;
-    color: #fff;
+    color: #1f2937;
     outline: none;
     font-size: 0.9rem;
     min-width: 220px;
 }
 
 .search-box input::placeholder {
-    color: rgba(255, 255, 255, 0.3);
+    color: #9ca3af;
 }
 
 .filter-select {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: #fff;
+    border: 1px solid #e7e9f2;
     border-radius: 14px;
     padding: 14px 18px;
-    color: rgba(255, 255, 255, 0.6);
+    color: #374151;
     font-size: 0.9rem;
     outline: none;
     cursor: pointer;
@@ -475,24 +497,26 @@ tbody tr:hover {
 }
 
 .product-card-admin {
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: #fff;
+    border: 1px solid #e7e9f2;
+    box-shadow: 0 4px 15px rgba(31, 41, 55, 0.03);
     border-radius: 20px;
     overflow: hidden;
     transition: 0.3s;
 }
 
 .product-card-admin:hover {
-    border-color: rgba(102, 126, 234, 0.2);
+    border-color: rgba(102, 126, 234, 0.3);
+    box-shadow: 0 15px 35px rgba(31, 41, 55, 0.08);
     transform: translateY(-4px);
 }
 
 .product-image-admin {
     padding: 40px 20px 0;
     text-align: center;
-    background: rgba(255, 255, 255, 0.02);
+    background: #f7f8fc;
     font-size: 4rem;
-    color: rgba(255, 255, 255, 0.08);
+    color: #d1d5db;
     position: relative;
 }
 
@@ -526,6 +550,7 @@ tbody tr:hover {
 
 .product-info-admin h4 {
     font-weight: 600;
+    color: #1f2937;
     margin-bottom: 4px;
 }
 
@@ -536,7 +561,7 @@ tbody tr:hover {
 }
 
 .product-category {
-    color: rgba(255, 255, 255, 0.3);
+    color: #9ca3af;
     font-size: 0.8rem;
     margin: 4px 0 14px;
 }
@@ -546,39 +571,113 @@ tbody tr:hover {
     gap: 10px;
 }
 
+.product-actions-admin form {
+    display: contents;
+}
+
 .product-actions-admin a,
 .product-actions-admin button {
-    padding: 8px 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 1;
+    padding: 9px 16px;
     border-radius: 10px;
     font-size: 0.8rem;
-    font-weight: 500;
-    border: none;
+    font-weight: 600;
     cursor: pointer;
     transition: 0.3s;
 }
 
 .btn-edit {
-    background: rgba(79, 172, 254, 0.15);
-    color: #4facfe;
+    background: #fff;
+    border: 1px solid #dde3fb;
+    color: #667eea;
 }
 
 .btn-edit:hover {
-    background: rgba(79, 172, 254, 0.25);
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.25);
 }
 
 .btn-delete {
-    background: rgba(245, 87, 108, 0.15);
+    background: #fff;
+    border: 1px solid #fbdde1;
     color: #f5576c;
 }
 
 .btn-delete:hover {
-    background: rgba(245, 87, 108, 0.25);
+    background: #f5576c;
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(245, 87, 108, 0.25);
+}
+
+.btn-view {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 10px;
+    border: 1px solid #dde3fb;
+    background: #fff;
+    color: #667eea;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: 0.3s;
+    white-space: nowrap;
+}
+
+.btn-view:hover {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.25);
+}
+
+/* ===== ALERTS ===== */
+.alert {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 20px;
+    animation: alertSlideIn 0.3s ease;
+}
+
+.alert i {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.alert-success {
+    background: rgba(34, 197, 94, 0.08);
+    border: 1px solid rgba(34, 197, 94, 0.25);
+    color: #16a34a;
+}
+
+.alert-error {
+    background: rgba(245, 87, 108, 0.08);
+    border: 1px solid rgba(245, 87, 108, 0.25);
+    color: #f5576c;
+}
+
+@keyframes alertSlideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 /* ===== FORM STYLES ===== */
 .form-container {
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: #fff;
+    border: 1px solid #e7e9f2;
+    box-shadow: 0 4px 15px rgba(31, 41, 55, 0.03);
     border-radius: 20px;
     padding: 35px;
 }
@@ -602,7 +701,7 @@ tbody tr:hover {
 .form-group label {
     font-size: 0.9rem;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.8);
+    color: #374151;
 }
 
 .form-group label .required {
@@ -614,9 +713,9 @@ tbody tr:hover {
 .form-group textarea {
     padding: 14px 18px;
     border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    background: rgba(255, 255, 255, 0.03);
-    color: #fff;
+    border: 1px solid #e7e9f2;
+    background: #f7f8fc;
+    color: #1f2937;
     font-size: 0.95rem;
     transition: 0.3s;
     outline: none;
@@ -625,22 +724,22 @@ tbody tr:hover {
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
-    border-color: rgba(102, 126, 234, 0.3);
-    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(102, 126, 234, 0.4);
+    background: #fff;
 }
 
 .form-group input::placeholder,
 .form-group textarea::placeholder {
-    color: rgba(255, 255, 255, 0.2);
+    color: #9ca3af;
 }
 
 .form-group select option {
-    background: #1a1a2e;
-    color: #fff;
+    background: #fff;
+    color: #1f2937;
 }
 
 .file-upload {
-    border: 2px dashed rgba(255, 255, 255, 0.08);
+    border: 2px dashed #d1d5db;
     border-radius: 14px;
     padding: 40px 20px;
     text-align: center;
@@ -650,17 +749,17 @@ tbody tr:hover {
 }
 
 .file-upload:hover {
-    border-color: rgba(102, 126, 234, 0.3);
+    border-color: rgba(102, 126, 234, 0.4);
 }
 
 .file-upload i {
     font-size: 2.5rem;
-    color: rgba(255, 255, 255, 0.1);
+    color: #d1d5db;
     margin-bottom: 15px;
 }
 
 .file-upload p {
-    color: rgba(255, 255, 255, 0.3);
+    color: #9ca3af;
 }
 
 .file-upload input[type="file"] {
@@ -694,7 +793,7 @@ tbody tr:hover {
 .toggle-slider {
     width: 48px;
     height: 26px;
-    background: rgba(255, 255, 255, 0.1);
+    background: #e7e9f2;
     border-radius: 20px;
     position: relative;
     transition: 0.3s;
@@ -722,7 +821,7 @@ tbody tr:hover {
 
 .toggle-label {
     font-size: 0.9rem;
-    color: rgba(255, 255, 255, 0.6);
+    color: #6b7280;
 }
 
 .form-actions {
@@ -731,22 +830,22 @@ tbody tr:hover {
     gap: 15px;
     margin-top: 30px;
     padding-top: 25px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-top: 1px solid #e7e9f2;
 }
 
 .btn-cancel {
     padding: 14px 30px;
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.05);
-    color: rgba(255, 255, 255, 0.6);
+    background: #f7f8fc;
+    border: 1px solid #e7e9f2;
+    color: #6b7280;
     font-weight: 500;
     transition: 0.3s;
-    border: none;
     cursor: pointer;
 }
 
 .btn-cancel:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: #e7e9f2;
 }
 
 .btn-submit {

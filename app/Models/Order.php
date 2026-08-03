@@ -15,6 +15,7 @@ class Order extends Model
         'status',
         'coupon_id',
         'payment_method',
+        'address',
     ];
     public function user()
     {

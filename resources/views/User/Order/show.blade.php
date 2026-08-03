@@ -503,7 +503,7 @@
                 </div>
                 <div class="info-item">
                     <span class="info-label">عنوان الشحن</span>
-                    <span class="info-value">{{ $order->shipping_address ?? 'غير محدد' }}</span>
+                    <span class="info-value">{{ $order->address ?? 'غير محدد' }}</span>
                 </div>
 
                 <div class="info-item">
@@ -575,17 +575,17 @@
                         <span>-{{ $discount }} شيكل</span>
                     </div>
                 @endif
-                @if($order->coupon)
+                {{-- @if($order->coupon)
                     <div class="summary-item total">
                         <span>الإجمالي الكلي</span>
-                        <span>{{ number_format($order->total_amount - $discount) }} شيكل</span>
+                        <span>{{ number_format( $order->total_amount ) }} شيكل</span>
                     </div>
-                @else
+                @else --}}
                     <div class="summary-item total">
                         <span>الإجمالي الكلي</span>
-                        <span>{{ number_format($order->total_amount - $discount) }} شيكل</span>
+                        <span>{{ number_format($order->total_amount ) }} شيكل</span>
                     </div>
-                @endif
+                {{-- @endif --}}
 
             </div>
 

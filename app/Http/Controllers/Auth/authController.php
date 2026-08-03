@@ -28,12 +28,13 @@ class authController extends Controller
         }
         return match (Auth::user()->role) {
             'admin' =>
-             redirect()->route('dashboard'),
-            'user' => redirect()->route('landing'),
+             redirect()->intended(route('admin.dashboard')),
+            'user' =>
+            redirect()->intended(route('landing')),
             default => $this->logout($request),
         };
 
-        return back()->with('error', 'Invalid Credentials');
+        // return back()->with('error', 'Invalid Credentials');
     }
     public function register(){
         return view('Auth.page.signin');
@@ -46,6 +47,7 @@ class authController extends Controller
             'password' => 'required|string|min:8|confirmed',
             'phone' => 'required|string|max:15',
         ]);
+        
     
         // Create the user
         $user = User::create([
@@ -57,7 +59,7 @@ class authController extends Controller
 
     
         // Redirect to the login  page
-      return redirect()->route('login')->with('success', 'تم إنشاء الحساب بنجاح!');
+      return redirect()->intended('login')->with('success', 'تم إنشاء الحساب بنجاح!');
     }
     public function logout(Request $request)
     {

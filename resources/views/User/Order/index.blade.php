@@ -366,6 +366,37 @@
             box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
         }
 
+        /* ===== ORDERS FILTER ===== */
+        .orders-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .filter-tab {
+            padding: 10px 22px;
+            border-radius: 30px;
+            border: 1px solid #e7e9f2;
+            background: #fff;
+            color: #6b7280;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .filter-tab:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .filter-tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: transparent;
+            color: #fff;
+        }
+
         /* ===== PAGINATION ===== */
         .pagination-wrapper {
             margin-top: 30px;
@@ -475,7 +506,7 @@
             <i class="fas fa-box"></i> طلباتي
         </h1>
         <nav class="breadcrumb-custom">
-            <a href="{{ route('landing') }}">الرئيسية</a>
+            <a href="{{ route('shop') }}">المتجر</a>
             <i class="fas fa-chevron-left"></i>
             <span>طلباتي</span>
         </nav>
@@ -491,6 +522,14 @@
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         @endif
+
+        <div class="orders-filter">
+            <a href="{{ route('order.index') }}" class="filter-tab {{ !$status ? 'active' : '' }}">الكل</a>
+            <a href="{{ route('order.index', ['status' => 'قيد_المراجعة']) }}" class="filter-tab {{ $status === 'قيد_المراجعة' ? 'active' : '' }}">قيد المراجعة</a>
+            <a href="{{ route('order.index', ['status' => 'مقبول']) }}" class="filter-tab {{ $status === 'مقبول' ? 'active' : '' }}">مقبول</a>
+            <a href="{{ route('order.index', ['status' => 'مرفوض']) }}" class="filter-tab {{ $status === 'مرفوض' ? 'active' : '' }}">مرفوض</a>
+            <a href="{{ route('order.index', ['status' => 'تم الشحن']) }}" class="filter-tab {{ $status === 'تم الشحن' ? 'active' : '' }}">تم الشحن</a>
+        </div>
 
         @if($orders->count() > 0)
             <div class="orders-list">
@@ -580,11 +619,19 @@
                 <div class="empty-icon">
                     <i class="fas fa-shopping-bag"></i>
                 </div>
-                <h2>لا توجد طلبات</h2>
-                <p>لم تقم بأي طلب بعد، ابدأ التسوق الآن</p>
-                <a href="{{ route('landing') }}" class="btn-primary">
-                    <i class="fas fa-store"></i> تسوق الآن
-                </a>
+                @if($status)
+                    <h2>لا توجد طلبات بهذه الحالة</h2>
+                    <p>جرّب اختيار حالة أخرى من الأعلى</p>
+                    <a href="{{ route('order.index') }}" class="btn-primary">
+                        <i class="fas fa-arrow-rotate-right"></i> عرض كل الطلبات
+                    </a>
+                @else
+                    <h2>لا توجد طلبات</h2>
+                    <p>لم تقم بأي طلب بعد، ابدأ التسوق الآن</p>
+                    <a href="{{ route('landing') }}" class="btn-primary">
+                        <i class="fas fa-store"></i> تسوق الآن
+                    </a>
+                @endif
             </div>
         @endif
     </div>

@@ -35,7 +35,7 @@ class cartController extends Controller
 //
         return view('User.Cart.cart', compact('items', 'total'));
     }
-    public function add(Request $request,$id)
+    public function store(Request $request,$id)
     {
 
 
@@ -50,9 +50,10 @@ class cartController extends Controller
           if ($product->quantity < $data['quantity']) {
               return back()->with('error' , 'المنتج متبقي فقط هه الكمية '.$product->quantity);
           }
-          $quantity = $data['quantity'] ? $data['quantity'] : 0;
+          $quantity = $data['quantity'] ? $data['quantity'] : 1;
           $size = $data['size'] ?? " ";
 //                  dd([$quantity, $size]);
+// dd($user->id);
 
           $cart = Cart::query()->firstOrCreate(
                  ['user_id' => $user->id],
@@ -118,21 +119,35 @@ class cartController extends Controller
     {
         $data = $request->validate([
             'coupon_code' => 'required|string',
-            'total' => 'nullable|numeric',
+            'total' => 'required|numeric',
         ]);
 
-        $coupon = Coupon::query()->where('code',$data['coupon_code'])->first();
-        if (!$coupon){
-            return back()->with('error','الكود غير موجود ');
+        $coupon = Coupon::query()->where('code', $data['coupon_code'])->first();
+        if (!$coupon) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'الكود غير موجود',
+            ]);
         }
-//        // تحقق من الصلاحية الكود
-        if ($coupon->limited_order = 0) {
-            return back()->with('error', 'انتهت صلاحية الكود');
+
+        // تحقق من صلاحية الكود
+        if ($coupon->limited_order <= 0) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'انتهت صلاحية الكود',
+            ]);
         }
 
+        $total = $data['total'];
+        $discount = applyCouponforview($coupon->code, $total);
+        $newTotal = $total - $discount;
 
-        $newTotal = applyCouponforview($data['coupon_code'], $data['total']);
-       return back()->with('discount',  $newTotal);
-
+        return response()->json([
+            'valid' => true,
+            'message' => 'تم تطبيق الكوبون بنجاح',
+            'total' => round($total, 2),
+            'discount' => round($discount, 2),
+            'new_total' => round($newTotal, 2),
+        ]);
     }
 }

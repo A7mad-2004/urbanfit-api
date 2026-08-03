@@ -23,7 +23,7 @@
             <i class="fas fa-shopping-bag"></i>
         </div>
         <div class="stat-info">
-            <h3>1,234</h3>
+            <h3>{{ $order_count }}</h3>
             <p>إجمالي الطلبات</p>
             <span class="stat-change up">+8.2% <i class="fas fa-arrow-up"></i></span>
         </div>
@@ -34,7 +34,7 @@
             <i class="fas fa-users"></i>
         </div>
         <div class="stat-info">
-            <h3>1,567</h3>
+            <h3>{{ $user_count }}</h3>
             <p>العملاء </p>
             <span class="stat-change up">+23.4% <i class="fas fa-arrow-up"></i></span>
         </div>
@@ -51,7 +51,7 @@
 <div class="recent-orders" data-aos="fade-up">
     <div class="section-header">
         <h3>آخر الطلبات</h3>
-        <a href="#" class="view-all">عرض الكل <i class="fas fa-arrow-right"></i></a>
+        <a href="{{ route('AdminOrders.index') }}" class="view-all">عرض الكل <i class="fas fa-arrow-right"></i></a>
     </div>
 
     <div class="table-wrapper">
@@ -63,37 +63,30 @@
                     <th>المبلغ</th>
                     <th>الحالة</th>
                     <th>التاريخ</th>
+                    <th>إجراءات</th>
                 </tr>
             </thead>
             <tbody>
+                @forelse ($orders as $order)
                 <tr>
-                    <td>#ORD-001</td>
-                    <td>أحمد القوصي</td>
-                    <td>$149.99</td>
-                    <td><span class="status delivered">تم التوصيل</span></td>
-                    <td>2026-07-22</td>
+                    <td>#{{ $order->id }}</td>
+                    <td>{{ $order->user->name }}</td>
+                    <td>{{ number_format($order->total_amount, 2) }} شيكل</td>
+                    <td>
+                        <span class="status {{ $order->status }}">{{ $order->status }}</span>
+                    </td>
+                    <td>{{ $order->created_at->format('Y-m-d') }}</td>
+                    <td>
+                        <a href="{{ route('AdminOrders.show', $order->id) }}" class="btn-view">
+                            <i class="fas fa-eye"></i> عرض
+                        </a>
+                    </td>
                 </tr>
+                @empty
                 <tr>
-                    <td>#ORD-002</td>
-                    <td>سارة محمد</td>
-                    <td>$89.50</td>
-                    <td><span class="status processing">قيد التجهيز</span></td>
-                    <td>2026-07-21</td>
+                    <td colspan="6" class="table-empty">لا توجد طلبات بعد</td>
                 </tr>
-                <tr>
-                    <td>#ORD-003</td>
-                    <td>خالد العتيبي</td>
-                    <td>$210.00</td>
-                    <td><span class="status pending">قيد الانتظار</span></td>
-                    <td>2026-07-20</td>
-                </tr>
-                <tr>
-                    <td>#ORD-004</td>
-                    <td>نورة الفهد</td>
-                    <td>$75.25</td>
-                    <td><span class="status delivered">تم التوصيل</span></td>
-                    <td>2026-07-19</td>
-                </tr>
+                @endforelse
             </tbody>
         </table>
     </div>

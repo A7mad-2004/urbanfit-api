@@ -12,7 +12,7 @@ class Coupon extends Model
     protected $fillable = [
         'code',
         'discount_amount',
-        'limit_per_user',
-        'status',
+        'limited_order',
+        'used_count',
     ];
 }
