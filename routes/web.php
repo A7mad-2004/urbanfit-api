@@ -43,6 +43,7 @@ Route::get('dashboard', [dasboardController::class, 'index'])->name('admin.dashb
 // admin order
 Route::resource('AdminOrders', adminOrderController::class)->only(['index', 'show'])->middleware('auth','admin');
 Route::put('AdminOrders/{id}/status', [adminOrderController::class, 'updateStatus'])->name('AdminOrders.updateStatus')->middleware('auth','admin');
+Route::get('AdminOrders/{id}/invoice', [adminOrderController::class, 'invoice'])->name('AdminOrders.invoice')->middleware('auth','admin');
 
 
 // admin product

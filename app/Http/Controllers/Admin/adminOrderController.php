@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Coupon;
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Mpdf\Mpdf;
 
 class adminorderController extends Controller
 {
@@ -35,7 +36,7 @@ class adminorderController extends Controller
         ->with(['user', 'items.product', 'coupon'])
         ->findOrFail($id);
         $items = $order->items;
-          
+
         $total = $items->sum(function ($item) {
             return $item->quantity * $item->product->price;
         });
@@ -46,6 +47,40 @@ class adminorderController extends Controller
             $discount = applyCouponforview($coupon->code, $total);
         }
         return view('admin.order.order_show', compact('order','total','discount'));
+    }
+
+    public function invoice(int $id)
+    {
+        // نفس منطق show بالضبط، بس بدل ما نعرض صفحة، منولّد ملف PDF ونرجعه
+        $order = Order::query()
+        ->with(['user', 'items.product', 'coupon'])
+        ->findOrFail($id);
+        $items = $order->items;
+
+        $total = $items->sum(function ($item) {
+            return $item->quantity * $item->product->price;
+        });
+
+        $discount = 0;
+        if ($order->coupon) {
+            $coupon = Coupon::query()->where('id', $order->coupon_id)->first();
+            $discount = applyCouponforview($coupon->code, $total);
+        }
+
+        // بيحول view admin.order.invoice لملف PDF (mPDF بيدعم العربي والاتجاه RTL بشكل صحيح من نفسه)
+        $mpdf = new Mpdf([
+            'mode' => 'ar',
+            'directionality' => 'rtl',
+            'default_font' => 'dejavusans',
+        ]);
+
+        $html = view('admin.order.invoice', compact('order', 'total', 'discount'))->render();
+        $mpdf->WriteHTML($html);
+
+        return response($mpdf->Output('invoice-' . $order->id . '.pdf', 'S'), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="invoice-' . $order->id . '.pdf"',
+        ]);
     }
 
     public function updateStatus(Request $request, int $id)

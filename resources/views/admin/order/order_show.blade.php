@@ -5,9 +5,17 @@
 
 @section('content')
 
-<a href="{{ route('admin.dashboard') }}" class="back-link">
-    <i class="fas fa-arrow-right"></i> رجوع للوحة التحكم
-</a>
+<div class="order-show-topbar">
+    <a href="{{ route('admin.dashboard') }}" class="back-link">
+        <i class="fas fa-arrow-right"></i> رجوع للوحة التحكم
+    </a>
+
+    @if($order->status === 'مقبول')
+    <a href="{{ route('AdminOrders.invoice', $order->id) }}" target="_blank" class="btn-print">
+        <i class="fas fa-print"></i> طباعة الطلب
+    </a>
+    @endif
+</div>
 
 @if (session()->has('success'))
 <div class="alert alert-success">
@@ -291,6 +299,39 @@
 
     .btn-reject:hover {
         background: #fee2e2;
+    }
+
+    .order-show-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .order-show-topbar .back-link {
+        margin-bottom: 0;
+    }
+
+    .btn-print {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: #fff;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .btn-print:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
     }
 </style>
 
