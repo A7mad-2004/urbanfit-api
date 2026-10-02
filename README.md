@@ -1,56 +1,71 @@
 # UrbanFit
 
-متجر إلكتروني (E-commerce) لبيع الأحذية، مبني بـ Laravel، فيه واجهة للزبائن للتصفح والشراء، ولوحة تحكم كاملة للأدمن لإدارة المتجر.
+An e-commerce clothing store built with Laravel. It has a customer-facing storefront for browsing and buying, and a full admin dashboard for managing the store.
 
-## فكرة المشروع
+## Project Idea
 
-UrbanFit منصة بيع أحذية أونلاين: الزبون بيتصفح المنتجات حسب التصنيف، يضيفها للسلة (مع اختيار المقاس والكمية)، يطبق كوبون خصم، ويكمل الطلب. الأدمن من جهته إله لوحة تحكم منفصلة (`/dashboard`) لإدارة المنتجات والتصنيفات والطلبات والكوبونات ومتابعة العملاء.
+UrbanFit is an online clothing platform: customers browse products by category, add them to the cart (choosing size and quantity), apply a discount coupon, and complete the order. Admins have a separate dashboard (`/dashboard`) to manage products, categories, orders, and coupons, and to keep track of customers.
 
-## التقنيات المستخدمة
+## Tech Stack
 
 - **Backend:** PHP 8.2+ / Laravel 12
-- **Frontend:** Blade Templates + CSS (بدون فرونت إند فريمورك)، Vite + Tailwind CSS 4 لأدوات البناء
-- **Database:** Eloquent ORM (افتراضياً SQLite حسب `.env.example`، وقابل للتبديل لأي قاعدة بيانات يدعمها Laravel)
-- **المصادقة (Auth):** تسجيل دخول/تسجيل عادي + تسجيل دخول عبر Google (Laravel Socialite)
-- **مكتبات واجهة:** Font Awesome (أيقونات)، AOS (أنيميشن ظهور العناصر)، Chart.js (رسوم بيانية بلوحة تحكم الأدمن)
-- **أدوات تطوير:** Laravel Pint (تنسيق كود)، Pail (لوجات لحظية)، Sail، PHPUnit للاختبارات
+- **Frontend:** Blade Templates + CSS (no frontend framework), Vite 
+- **Database:** Eloquent ORM (SQLite by default per `.env.example`, and switchable to any database Laravel supports)
+- **Authentication:** Standard login/registration + Google login (Laravel Socialite) - (OAuth)
+- **UI Libraries:** Font Awesome (icons), AOS (scroll animations), Chart.js (charts in the admin dashboard)
+- **Version Control:** Git + GitHub
+- **Dev Tools:** Laravel Pint (code formatting), Pail (real-time logs), Sail, 
 
-## البنية العامة
+## General Structure
 
-المشروع مقسوم لواجهتين رئيسيتين تحت `app/Http/Controllers`:
+The project is split into two main parts under `app/Http/Controllers`:
 
-### 1. واجهة الزبون (`Controllers/User`)
-- `landingController` — الصفحة الرئيسية
-- `shopController` — صفحة تصفح المنتجات
-- `UserProductController` — عرض تفاصيل منتج
-- `cartController` — إدارة سلة المشتريات (إضافة/حذف/تفريغ، تطبيق كوبون)
-- `orderController` — إنشاء ومتابعة الطلبات
-- `profileController` — تعديل بيانات الحساب وكلمة المرور
+### 1. Customer Side (`Controllers/User`)
+- `landingController` — Home page
+- `shopController` — Product browsing page
+- `UserProductController` — Product details page
+- `cartController` — Shopping cart management (add/remove/clear, apply coupon)
+- `orderController` — Create and track orders
+- `profileController` — Edit account details and password
 
-### 2. لوحة تحكم الأدمن (`Controllers/Admin`)
-- `dasboardController` — الصفحة الرئيسية للوحة التحكم (إحصائيات عامة)
-- `productController` — CRUD كامل للمنتجات
-- `categoryController` — CRUD للتصنيفات
-- `couponController` — CRUD لكوبونات الخصم
-- `adminOrderController` — عرض الطلبات وتحديث حالتها (قيد المراجعة / مقبول / مرفوض / مرجع)
-- `customerController` — عرض قائمة العملاء وتفاصيل كل عميل (عدد الطلبات، عدد المنتجات المشتراة، إجمالي المشتريات — محسوبة مباشرة عبر علاقات Eloquent بدون تخزين أعمدة إضافية)
+### 2. Admin Dashboard (`Controllers/Admin`)
+- `dasboardController` — Dashboard home page (general statistics)
+- `productController` — Full CRUD for products
+- `categoryController` — CRUD for categories
+- `couponController` — CRUD for discount coupons
+- `adminOrderController` — View orders and update their status (pending / accepted / rejected / returned)
+- `customerController` — View the customer list and each customer's details (number of orders, number of products purchased, total spent — all calculated directly through Eloquent relationships, with no extra stored columns)
 
-لوحة الأدمن محمية بـ middleware مزدوج: `auth` + `admin` (يتحقق من عمود `role` بجدول `users`، القيم الممكنة `admin` أو `user`).
+The admin dashboard is protected by a double middleware: `auth` + `admin` (checks the `role` column in the `users` table, with possible values `admin` or `user`).
 
-## نماذج البيانات (Models) الأساسية
+## Core Data Models
 
-| Model | الوصف |
+| Model | Description |
 |---|---|
-| `User` | المستخدم (زبون أو أدمن حسب `role`)، إله علاقات `orders`, `cart`, `orderItems` |
-| `Product` | المنتج (السعر، الكمية، المقاس، الحالة، مميز أو لا) مرتبط بـ `Category` |
-| `ProductImage` | صور إضافية للمنتج |
-| `Category` | تصنيف المنتجات |
-| `Cart` / `CartItem` | سلة المستخدم ومحتوياتها |
-| `Order` / `OrderItem` | الطلب ومحتوياته، مرتبط بكوبون اختياري وعنوان شحن |
-| `Coupon` | كوبونات الخصم (نسبة الخصم، حد الاستخدام، عدد مرات الاستخدام) |
-| `Brand` | ماركة المنتج |
+| `User` | The user (customer or admin depending on `role`), with `orders`, `cart`, and `orderItems` relationships |
+| `Product` | The product (price, quantity, size, status, featured or not), linked to a `Category` |
+| `ProductImage` | Additional images for a product |
+| `Category` | Product category |
+| `Cart` / `CartItem` | The user's cart and its contents |
+| `Order` / `OrderItem` | The order and its contents, linked to an optional coupon and a shipping address |
+| `Coupon` | Discount coupons (discount percentage, usage limit, times used) |
 
-## التشغيل محلياً
+
+## Using Database Transactions
+
+The project uses **Database Transactions** (`DB::transaction`) for operations that modify multiple tables at once, to guarantee they run **all or nothing**. If any error occurs midway, an automatic **rollback** restores the data to its previous state, so no incomplete or inconsistent data is left in the database.
+
+Example: when creating a new order (`orderController`), the following steps run inside a single transaction:
+
+1. Create the `Order` record.
+2. Create `OrderItem` records for each product in the cart.
+3. Decrease the products' stock quantities.
+4. Increase the coupon usage counter (if a coupon was applied).
+5. Clear the cart (`Cart` / `CartItem`).
+
+If any step fails (for example, there isn't enough stock), all changes are rolled back and no partial order is recorded.
+
+## Running Locally
 
 ```bash
 composer install
@@ -58,6 +73,5 @@ cp .env.example .env
 php artisan key:generate
 php artisan migrate
 npm install
-npm run dev   # أو: composer run dev لتشغيل السيرفر + الطابو
-
-
+npm run dev   # or: composer run dev to run the server + queue together
+```

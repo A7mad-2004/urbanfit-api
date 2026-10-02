@@ -120,13 +120,24 @@
                                         <label for="size" class="form-label fw-bold">
                                             المقاس
                                         </label>
-                                        <select name="size"  class="form-select size-select">
+                                        {{-- <select name="size"  class="form-select size-select">
+                                            @php
+                                             $sizes = explode(',', $product->size)
+                                            @endphp
+                                            @foreach($sizes as $size)
+                                                <option value="{{ trim($size) }}">
+                                                    {{ trim($size) }}
+                                                </option>
+                                            @endforeach
+                                        </select> --}}
+                                        ```blade
+                                             <select name="size"  class="form-select size-select">
                                             @foreach(explode(',', $product->size) as $size)
                                                 <option value="{{ trim($size) }}">
                                                     {{ trim($size) }}
                                                 </option>
                                             @endforeach
-                                        </select>
+                                        </select>```
                                     @endif
 
                                 </div>

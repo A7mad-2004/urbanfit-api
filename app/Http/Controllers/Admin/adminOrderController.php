@@ -75,6 +75,7 @@ class adminorderController extends Controller
         ]);
 
         $html = view('admin.order.invoice', compact('order', 'total', 'discount'))->render();
+        
         $mpdf->WriteHTML($html);
 
         return response($mpdf->Output('invoice-' . $order->id . '.pdf', 'S'), 200, [

@@ -37,17 +37,17 @@ Route::get('/', [landingController::class, 'landing'])->name('landing');
 // shop
 Route::get('shop', [shopController::class, 'index'])->name('shop');
 // admin
-Route::get('dashboard', [dasboardController::class, 'index'])->name('admin.dashboard')->middleware('auth','admin');
+Route::get('dashboard', [dasboardController::class, 'index'])->name('admin.dashboard')->middleware(['auth','admin']);
 
 
 // admin order
-Route::resource('AdminOrders', adminOrderController::class)->only(['index', 'show'])->middleware('auth','admin');
-Route::put('AdminOrders/{id}/status', [adminOrderController::class, 'updateStatus'])->name('AdminOrders.updateStatus')->middleware('auth','admin');
-Route::get('AdminOrders/{id}/invoice', [adminOrderController::class, 'invoice'])->name('AdminOrders.invoice')->middleware('auth','admin');
+Route::resource('AdminOrders', adminOrderController::class)->only(['index', 'show'])->middleware(['auth','admin']);
+Route::put('AdminOrders/{id}/status', [adminOrderController::class, 'updateStatus'])->name('AdminOrders.updateStatus')->middleware(['auth','admin']);
+Route::get('AdminOrders/{id}/invoice', [adminOrderController::class, 'invoice'])->name('AdminOrders.invoice')->middleware(['auth','admin']);
 
 
 // admin product
-Route::resource("products", productController::class)->middleware('auth','admin');
+Route::resource("products", productController::class)->middleware(['auth','admin']);
 // Route::get('/index',[productController::class,'index'])->name('index.product')->middleware('auth','admin');
 // Route::get('create/product',[productController::class,'create'])->name('admin.product.create')->middleware('auth','admin');
 // Route::post('store/product',[productController::class,'store'])->name('admin.product.store')->middleware('auth','admin');
@@ -55,13 +55,13 @@ Route::resource("products", productController::class)->middleware('auth','admin'
 // Route::put('update/{id}/product',[productController::class,'update'])->name('admin.product.update')->middleware('auth','admin');
 
 // admin category
-Route::resource("categories", categoryController::class)->except(['show'])->middleware('auth','admin');
+Route::resource("categories", categoryController::class)->except(['show'])->middleware(['auth','admin']);
 
 // admin coupon
-Route::resource("coupons", couponController::class)->except(['show'])->middleware('auth','admin');
+Route::resource("coupons", couponController::class)->except(['show'])->middleware(['auth','admin']);
 
 // admin customers
-Route::resource("customers", customerController::class)->only(['index', 'show'])->middleware('auth','admin');
+Route::resource("customers", customerController::class)->only(['index', 'show'])->middleware(['auth','admin']);
 
 // // user
 //

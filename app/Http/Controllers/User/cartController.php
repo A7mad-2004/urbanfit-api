@@ -42,7 +42,7 @@ class cartController extends Controller
            $product = Product::query()->find($id);
            $user = Auth::user();
 //           dd($user->name);
-          $data =  $request->validate([
+           $data =  $request->validate([
 
                'size' => 'nullable|string',
                'quantity' => 'nullable|string',
