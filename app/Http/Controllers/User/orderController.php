@@ -13,139 +13,223 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class orderController extends Controller
-{   
+{
+    // الحالات الموجودة في جدول orders (enum)
+    private const STATUSES = ['pending', 'completed', 'cancelled'];
+
+    // GET /api/orders?status=pending&page=1
+    // طلبات المستخدم الحالي فقط، 10 بكل صفحة
     public function index(Request $request)
     {
         $status = $request->input('status');
+        if ($status && !in_array($status, self::STATUSES, true)) {
+            $status = null;
+        }
 
         $orders = Order::query()
-            ->with('items.product')->where('user_id', Auth::id())
-            ->when($status, function ($query) use ($status) {
-                $query->where('status', $status);
-            })
+            ->with('items.product')
+            ->where('user_id', $request->user()->id)
+            ->when($status, fn($query) =>
+            $query->where(
+                'status',
+                $status
+            ))
             ->latest()
             ->paginate(10)
             ->withQueryString();
-        //
-        $total_items = $orders->sum(function ($order) {
-            return $order->items->sum('quantity');
-        });
 
-
-        return view('user.order.index', compact('orders', 'total_items', 'status'));
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'orders' => $orders->getCollection()->map(fn($order) => $this->formatOrder($order))->values(),
+                'pagination' => [
+                    'current_page' => $orders->currentPage(),
+                    'last_page' => $orders->lastPage(),
+                    'total' => $orders->total(),
+                ],
+            ],
+        ]);
     }
+
+    // POST /api/orders  { address, coupon_code? }
+    // المجموع بينحسب هون من السلة، مش من الفرونت
     public function store(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'address' => 'required|string|max:255',
+            'coupon_code' => 'nullable|string',
+        ], [
+            'address.required' => 'الرجاء إدخال عنوان التوصيل',
         ]);
 
-        $user = Auth::user();
-        $cart = Cart::query()->with(['items.product'])
-            ->where('user_id', $user->id)
-            ->first();
+        $user = $request->user();
+        $cart = Cart::query()->with('items.product')->where('user_id', $user->id)->first();
+
         if (!$cart || $cart->items->isEmpty()) {
-            return back()->with('error', ' السلة فارغة ');
+            return response()->json(['success' => false, 'message' => 'السلة فارغة'], 422);
         }
+
         $items = $cart->items;
-        $total = $request->input('total');
 
         foreach ($items as $item) {
+            if (!$item->product) {
+                return response()->json(['success' => false, 'message' => 'أحد المنتجات في السلة لم يعد متوفراً'], 422);
+            }
             if ($item->quantity > $item->product->quantity) {
-                return back()->with('error', 'المنتج  ' .  '( ' . $item->product->name . ' )' . ' الكمية المتبقية ' . $item->product->quantity);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'المنتج (' . $item->product->name . ') الكمية المتبقية ' . $item->product->quantity,
+                ], 422);
             }
         }
 
-        if ($request->input('coupon_code')) {
-            $coupon = Coupon::query()->where('code', $request->input('coupon_code'))->first();
+        $subtotal = $items->sum(fn($item) => $item->quantity * $item->product->price);
+
+        $coupon = null;
+        if (!empty($data['coupon_code'])) {
+            $coupon = Coupon::query()->where('code', $data['coupon_code'])->first();
             if (!$coupon) {
-                return redirect()->back()->with('error', 'الكوبون غير موجود');
+                return response()->json(['success' => false, 'message' => 'الكوبون غير موجود'], 422);
             }
             if ($coupon->limited_order <= 0) {
-                return redirect()->back()->with('error', 'الكوبون منتهي الصلاحية');
+                return response()->json(['success' => false, 'message' => 'الكوبون منتهي الصلاحية'], 422);
             }
-
-            $total = applyCoupon($coupon->code, $total);
         }
 
-
-
-        DB::transaction(function () use ($request, $items, $user, $total) {
-            $coupon = null;
-            if ($request->input('coupon_code')) {
-                $coupon = Coupon::query()->where('code', $request->input('coupon_code'))->first();
+        $order = DB::transaction(function () use ($data, $items, $user, $cart, $coupon, $subtotal) {
+            $total = $subtotal;
+            if ($coupon) {
+                $total = $subtotal - ($subtotal * $coupon->discount_amount) / 100;
+                $coupon->decrement('limited_order');
             }
 
-            $order = new Order();
-            $order->user_id = $user->id;
-            $order->total_amount = $total;
-            $order->payment_method = 'الدفع عند الاستلام';
-            $order->coupon_id = $coupon->id ?? $coupon;
-            $order->address = $request->input('address');
-            $order->save();
-            //     dd($items->count(), $items->toArray());
+            $order = Order::create([
+                'user_id' => $user->id,
+                'total_amount' => round($total, 2),
+                'payment_method' => 'الدفع عند الاستلام',
+                'coupon_id' => $coupon?->id,
+                'address' => $data['address'],
+            ]);
+
             foreach ($items as $item) {
-                OrderItem::query()->create([
+                OrderItem::create([
                     'order_id' => $order->id,
                     'product_id' => $item->product->id,
                     'quantity' => $item->quantity,
                     'size' => $item->size,
                 ]);
+                $item->product->trackPurchase($user); // تسجيل تفاعل شراء
                 $item->product->decrement('quantity', $item->quantity);
             }
-            // جلب السلة الخاصة بالمستخدم
-            $cart = Cart::where('user_id', Auth::id())->first();
-            // $item = $cart->item;
 
-            if ($cart) {
-                //  (جميع العناصر من السلة)
-                CartItem::where('cart_id', $cart->id)->delete();
-            }
+            CartItem::where('cart_id', $cart->id)->delete();
+
+            return $order;
         });
 
-        return redirect()->route('order.index')->with('success', ' Order is add');
+        return response()->json([
+            'success' => true,
+            'message' => 'تم إتمام الطلب بنجاح',
+            'data' => ['order_id' => $order->id],
+        ], 201);
     }
-    public function show($id)
+
+    // GET /api/orders/{id}
+    public function show(Request $request, $id)
     {
-
-        $user = Auth::user();
         $order = Order::query()
-            ->where('id', $id)
-            ->with('items.product')
-            ->with('coupon')
-            ->first();
-        //     dd($order);
-        $items = $order->items;
-        $total = $items->sum(function ($item) {
-            return $item->quantity * $item->product->price;
-        });
-
-        $discount = 0;
-        if ($order->coupon) {
-            $coupon = Coupon::query()->where('id', $order->coupon_id)->first();
-            $discount = applyCouponforview($coupon->code, $total);
-        }
-
-        //     dd($items);
-        return view('user.order.show', compact('order', 'items', 'discount', 'total'));
-    }
-    public function update(Request $request, $id) {}
-    public function destroy($id)
-    {
-        $user = Auth::user();
-
-        $order = Order::query()
-            ->with('items.product')
+            ->with(['items.product', 'coupon'])
+            ->where('user_id', $request->user()->id)
             ->find($id);
-        $items = $order->items;
-        //  dd($items);
+
         if (!$order) {
-            return redirect()->back()->with('error', 'الطلب غير موجود');
+            return response()->json(['success' => false, 'message' => 'الطلب غير موجود'], 404);
         }
-        foreach ($items as $item) {
-            $item->product->increment('quantity', $item->quantity);
+
+        return response()->json([
+            'success' => true,
+            'data' => $this->formatOrder($order, true),
+        ]);
+    }
+
+    // DELETE /api/orders/{id}
+    // إلغاء الطلب: بيصير cancelled وبترجع الكميات للمخزون (مسموح بس لما يكون pending)
+    public function destroy(Request $request, $id)
+    {
+        $order = Order::query()
+            ->with(['items.product', 'coupon'])
+            ->where('user_id', $request->user()->id)
+            ->find($id);
+
+        if (!$order) {
+            return response()->json(['success' => false, 'message' => 'الطلب غير موجود'], 404);
         }
-        $order->delete();
-        return redirect()->back()->with('success', ' تم حذف الطلب بنجاح ');
+
+        if ($order->status !== 'pending') {
+            return response()->json(['success' => false, 'message' => 'لا يمكن إلغاء طلب تمت معالجته'], 422);
+        }
+
+        DB::transaction(function () use ($order) {
+            foreach ($order->items as $item) {
+                $item->product?->increment('quantity', $item->quantity);
+            }
+            $order->coupon?->increment('limited_order');
+            $order->update(['status' => 'cancelled']);
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم إلغاء الطلب بنجاح',
+            'data' => $this->formatOrder($order->fresh(['items.product', 'coupon'])),
+        ]);
+    }
+
+    // شكل الطلب اللي بيوصل للفرونت
+    // $detailed = true لصفحة تفاصيل الطلب (عنوان، دفع، كوبون، خصم)
+    private function formatOrder(Order $order, bool $detailed = false): array
+    {
+        $items = $order->items->map(fn($item) => [
+            'id' => $item->id,
+            'quantity' => $item->quantity,
+            'size' => $item->size,
+            'product' => $item->product ? [
+                'id' => $item->product->id,
+                'name' => $item->product->name,
+                'price' => (float) $item->product->price,
+                'image_url' => $item->product->image_path
+                    ? asset('storage/' . $item->product->image_path)
+                    : null,
+            ] : null,
+        ])->values();
+
+        $result = [
+            'id' => $order->id,
+            'status' => $order->status ?? 'pending',
+            'total_amount' => (float) $order->total_amount,
+            'created_at' => $order->created_at?->toIso8601String(),
+            'items_count' => $order->items->count(),
+            'total_quantity' => (int) $order->items->sum('quantity'),
+            'items' => $items,
+        ];
+
+        if ($detailed) {
+            $subtotal = (float) $order->items->sum(
+                fn($item) => $item->quantity * ($item->product->price ?? 0)
+            );
+
+            $result['address'] = $order->address;
+            $result['payment_method'] = $order->payment_method;
+            $result['subtotal'] = round($subtotal, 2);
+            // الخصم = الفرق بين المجموع قبل الكوبون والمبلغ المحفوظ بالطلب
+            $result['discount'] = $order->coupon
+                ? round(max(0, $subtotal - (float) $order->total_amount), 2)
+                : 0;
+            $result['coupon'] = $order->coupon ? [
+                'code' => $order->coupon->code,
+                'discount_amount' => (float) $order->coupon->discount_amount,
+            ] : null;
+        }
+
+        return $result;
     }
 }

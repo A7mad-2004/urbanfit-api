@@ -29,7 +29,7 @@ class WelcomeMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'أهلاً فيك بعيلة UrbanFit 🎉',
+            subject: 'أهلاً فيك بعيلة UrbanFit ',
         );
     }
 
@@ -42,7 +42,8 @@ class WelcomeMail extends Mailable
             view: 'emails.welcome',
             with: [
                 'name' => $this->user->name,
-                'shopUrl' => route('shop'),
+                
+                'shopUrl' => 'http://localhost:3000/shop',
                 'couponCode' => $this->couponCode,
             ],
         );

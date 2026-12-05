@@ -1,91 +1,94 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>أهلاً فيك بعيلة UrbanFit</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أهلاً فيك بعيلة UrbanFit</title>
+    
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    
+    <link rel="stylesheet" href="emailwelcom.css">
 </head>
-<body style="margin:0;padding:0;background-color:#f2f0fa;">
+<body>
 
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f2f0fa;padding:28px 0;">
+    <table role="presentation" class="email-container" cellpadding="0" cellspacing="0" border="0">
         <tr>
             <td align="center">
 
-                <table role="presentation" class="email-root" width="600" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="width:600px;max-width:92%;background-color:#ffffff;border-radius:16px;overflow:hidden;font-family:'Segoe UI',Tahoma,Arial,sans-serif;">
-
-                    <!-- شريط علوي -->
+                <table role="presentation" class="email-root" cellpadding="0" cellspacing="0" border="0" dir="rtl">
+                    
+                   
                     <tr>
-                        <td style="height:6px;line-height:6px;font-size:0;background-color:#667eea;background-image:linear-gradient(90deg,#667eea,#764ba2);">&nbsp;</td>
+                        <td class="top-bar">&nbsp;</td>
                     </tr>
 
-                    <!-- الشعار -->
+                    
                     <tr>
-                        <td style="padding:32px 36px 12px;text-align:right;">
-                            <span style="font-size:22px;font-weight:800;color:#1f2937;">Urban<span style="color:#6c56d8;">Fit</span></span>
-                            <span style="font-size:20px;margin-inline-start:6px;">👟</span>
+                        <td class="logo-area">
+                            <span class="logo-text">Urban<span>Fit</span></span>
                         </td>
                     </tr>
 
-                    <!-- الترحيب -->
+                  
                     <tr>
-                        <td style="padding:8px 36px 0;text-align:right;">
-                            <div style="font-size:22px;line-height:1.4;font-weight:700;color:#1f2937;">أهلاً فيك، {{ $name }} 👋</div>
-                            <p style="margin:10px 0 0;font-size:14.5px;line-height:1.9;color:#5b5f6d;">
+                        <td class="welcome-area">
+                            <div class="welcome-title">أهلاً فيك، {{ $name }}</div>
+                            <p class="welcome-text">
                                 حسابك على UrbanFit صار جاهز. من هلق فيك تتصفح أحدث صيحات الأحذية، تتابع طلباتك أول بأول، وتستخدم كوبونات الخصم مباشرة من حسابك.
                             </p>
                         </td>
                     </tr>
 
-                    <!-- زر الدعوة للعمل -->
+                   
                     <tr>
-                        <td style="padding:26px 36px 8px;text-align:right;">
+                        <td class="btn-area">
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                                 <tr>
-                                    <td style="border-radius:12px;background-color:#6c56d8;background-image:linear-gradient(135deg,#667eea,#764ba2);">
-                                        <a href="{{ $shopUrl }}" style="display:inline-block;padding:14px 34px;font-size:14.5px;font-weight:700;color:#ffffff;text-decoration:none;">
-                                            تصفّح المجموعة الآن
-                                        </a>
+                                    <td class="btn-primary">
+                                        <a href="{{ $shopUrl }}">تصفّح المجموعة الآن</a>
                                     </td>
                                 </tr>
                             </table>
                         </td>
                     </tr>
 
-                    <!-- المميزات الثلاثة -->
+                    
                     <tr>
-                        <td style="padding:30px 36px 6px;">
+                        <td class="features-area">
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                                 <tr>
-                                    <td width="33.33%" style="text-align:center;padding:0 6px;vertical-align:top;">
-                                        <div style="font-size:22px;">📦</div>
-                                        <div style="margin-top:8px;font-size:13px;font-weight:700;color:#1f2937;">توصيل سريع</div>
-                                        <div style="margin-top:3px;font-size:12px;color:#8a8fa0;line-height:1.6;">لعنوانك خلال أيام قليلة</div>
+                                    <td class="feature-col">
+                                        <i class="fas fa-box feature-icon"></i>
+                                        <div class="feature-title">توصيل سريع</div>
+                                        <div class="feature-desc">لعنوانك خلال أيام قليلة</div>
                                     </td>
-                                    <td width="33.33%" style="text-align:center;padding:0 6px;vertical-align:top;">
-                                        <div style="font-size:22px;">🔄</div>
-                                        <div style="margin-top:8px;font-size:13px;font-weight:700;color:#1f2937;">إرجاع سهل</div>
-                                        <div style="margin-top:3px;font-size:12px;color:#8a8fa0;line-height:1.6;">غيّر المقاس بكل بساطة</div>
+                                    <td class="feature-col">
+                                        <i class="fas fa-undo feature-icon"></i>
+                                        <div class="feature-title">إرجاع سهل</div>
+                                        <div class="feature-desc">غيّر المقاس بكل بساطة</div>
                                     </td>
-                                    <td width="33.33%" style="text-align:center;padding:0 6px;vertical-align:top;">
-                                        <div style="font-size:22px;">🎟️</div>
-                                        <div style="margin-top:8px;font-size:13px;font-weight:700;color:#1f2937;">كوبونات حصرية</div>
-                                        <div style="margin-top:3px;font-size:12px;color:#8a8fa0;line-height:1.6;">خصومات لأعضاء UrbanFit بس</div>
+                                    <td class="feature-col">
+                                        <i class="fas fa-ticket-alt feature-icon"></i>
+                                        <div class="feature-title">كوبونات حصرية</div>
+                                        <div class="feature-desc">خصومات لأعضاء UrbanFit بس</div>
                                     </td>
                                 </tr>
                             </table>
                         </td>
                     </tr>
 
-                    <!-- كوبون الترحيب (شكل تذكرة) -->
+                   
                     @if($couponCode)
                     <tr>
-                        <td style="padding:26px 36px 6px;">
-                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1.5px dashed #c9bff0;border-radius:14px;background-color:#f6f4fd;">
+                        <td class="coupon-area">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="coupon-box">
                                 <tr>
-                                    <td style="padding:18px 20px;text-align:center;">
-                                        <div style="font-size:11px;letter-spacing:0.08em;color:#8a6fe0;font-weight:700;text-transform:uppercase;">هديتك الأولى</div>
-                                        <div style="margin-top:6px;font-size:22px;font-weight:800;color:#3f2f7a;letter-spacing:0.04em;">{{ $couponCode }}</div>
-                                        <div style="margin-top:6px;font-size:12.5px;color:#6b5f99;">خصم على أول طلب — استخدمه من صفحة السلة</div>
+                                    <td class="coupon-content">
+                                        <div class="coupon-label">هديتك الأولى</div>
+                                        <div class="coupon-code">{{ $couponCode }}</div>
+                                        <div class="coupon-desc">خصم على أول طلب — استخدمه من صفحة السلة</div>
                                     </td>
                                 </tr>
                             </table>
@@ -93,23 +96,23 @@
                     </tr>
                     @endif
 
-                    <!-- فاصل -->
+                    <!-- الفاصل -->
                     <tr>
-                        <td style="padding:30px 36px 0;">
-                            <div style="border-top:1px solid #eceaf6;"></div>
+                        <td class="divider">
+                            <div class="divider-line"></div>
                         </td>
                     </tr>
 
                     <!-- الفوتر -->
                     <tr>
-                        <td style="padding:18px 36px 32px;text-align:center;">
-                            <p style="margin:0;font-size:11.5px;color:#a3a1b3;line-height:1.8;">
+                        <td class="footer-area">
+                            <p class="footer-text">
                                 وصلك هذا الإيميل لأنك سجّلت حساب جديد على UrbanFit.<br>
-                                <a href="{{ $helpUrl ?? '#' }}" style="color:#8a6fe0;text-decoration:none;">مركز المساعدة</a>
+                                <a href="{{ $helpUrl ?? '#' }}" class="footer-link">مركز المساعدة</a>
                                 &nbsp;·&nbsp;
-                                <a href="{{ $unsubscribeUrl ?? '#' }}" style="color:#a3a1b3;text-decoration:none;">إلغاء الاشتراك</a>
+                                <a href="{{ $unsubscribeUrl ?? '#' }}" class="footer-link-muted">إلغاء الاشتراك</a>
                             </p>
-                            <p style="margin:10px 0 0;font-size:11px;color:#c3c1d1;">© {{ date('Y') }} UrbanFit. جميع الحقوق محفوظة.</p>
+                            <p class="copyright">© {{ date('Y') }} UrbanFit. جميع الحقوق محفوظة.</p>
                         </td>
                     </tr>
 

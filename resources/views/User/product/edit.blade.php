@@ -402,7 +402,8 @@
 
 
 <!-- ===== PRODUCT DETAIL ===== -->
-<section class="product-detail">
+  @if ($product)
+                <section class="product-detail">
     <div class="product-detail-grid">
 
         <!-- ===== الصورة ===== -->
@@ -518,8 +519,16 @@
 
         </div>
     </div>
-</section>
 
+
+            @else
+                
+                <div class="alert alert-danger text-center" role="alert">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    عذرًا، هذا المنتج لست انت صاحبه.
+                </div>
+            @endif
+            </section>
 
 
 </body>

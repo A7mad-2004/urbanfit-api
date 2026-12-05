@@ -19,8 +19,12 @@ class CheckisAdmin
         if (Auth::check() && Auth::user()->role === 'admin') {
             return $next($request);
         }
-
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'غير مصرح لك بالدخول. هذه الصفحة للمديرين فقط.'
+            ], 403);
+        }
         abort(403, 'ما إلك صلاحية توصل لهاي الصفحة');
-    
     }
 }

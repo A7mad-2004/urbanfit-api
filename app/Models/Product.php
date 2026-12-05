@@ -4,11 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Awais69735\Recommendation\Traits\CanBeRecommended;
 
 class Product extends Model
 {
     use SoftDeletes;
-protected $fillable = [
+    
+    use CanBeRecommended;
+    protected $fillable = [
         'category_id',
         'name',
         'description',
@@ -27,8 +30,8 @@ protected $fillable = [
     {
         return $this->belongsTo(Category::class);
     }
-    public function orderItem(){
+    public function orderItem()
+    {
         return $this->hasMany(OrderItem::class);
     }
-    
 }

@@ -3,52 +3,90 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Mail\WelcomeMail;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 class authController extends Controller
 {
     //
-    public function login(){
-        return view('Auth.page.login');
+    // public function login()
+    // {
 
-    }
-    public function sccesslogin(Request $request){
+    //     return view('Auth.page.login');
+    // }
+    public function sccesslogin(Request $request)
+    {
         $data = $request->validate([
             'email' => 'required|email',
             'password' => 'required'
         ]);
-        $remember = $request->has('remember'); // Check if 'remember me' is checked 
-     // login attempt with remember me functionality
+        $remember = $request->has('remember') ?? false; // Check if 'remember me' is checked 
+        // login attempt with remember me functionality
         if (!Auth::attempt($data, $remember)) {
-            return back()->with('error', 'Invalid Credentials');
+            return response()->json([
+                'success' => false,
+                'message' => 'لم يتم تسجيل دخولك بنجاح يرجى انشاء حساب ',
+                'data' => $data['email']
+            ], 400);
         }
-        return match (Auth::user()->role) {
-            'admin' =>
-             redirect()->intended(route('admin.dashboard')),
-            'user' =>
-            redirect()->intended(route('landing')),
-            default => $this->logout($request),
-        };
+        $user = $request->user();
+        // $request->session()->regenerate();
+        $token = $user->createToken('auth_token')->plainTextToken;
 
-        // return back()->with('error', 'Invalid Credentials');
+        $response = match (Auth::user()->role) {
+            'admin' => response()->json([
+                'success' => true,
+                'message' => 'تم تسجيل دخولك بنجاح',
+                'data'    => Auth::user()->role,
+            ], 200),
+
+            'user' => response()->json([
+                'success' => true,
+                'message' => 'تم تسجيل دخولك بنجاح',
+                'data'    => Auth::user()->role,
+            ], 200),
+
+            default => response()->json([
+                'success' => false,
+                'message' => 'صلاحية المستخدم غير معروفة',
+            ], 403),
+        };
+        return $response->cookie(
+            'token',                                   // اسم الكوكي
+            $token,                                    // JWT
+            60 * 24 * 7,                               // 7 أيام
+            '/',                                       // path
+            null,                                      // domain
+            app()->environment('production'),          // 🔑 secure — false في localhost
+            true,                                      // 🔑 HttpOnly
+            false,                                     // raw
+            'Lax'                                      // SameSite
+        );
     }
-    public function register(){
-        return view('Auth.page.signin');
-    }
-    
-    public function sccessregister(Request $request){
+    // public function register()
+    // {
+    //     return view('Auth.page.signin');
+    // }
+
+    public function sccessregister(Request $request)
+    {
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'confirmed',
+
+            ],
             'phone' => 'required|string|max:15',
         ]);
-        
-    
         // Create the user
         $user = User::create([
             'name' => $data['name'],
@@ -57,18 +95,57 @@ class authController extends Controller
             'phone' => $data['phone'],
         ]);
 
-    
-        // Redirect to the login  page
-      return redirect()->intended('login')->with('success', 'تم إنشاء الحساب بنجاح!');
+        if (!Auth::attempt(['email' => $data['email'], 'password' => $data['password']], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'لم يتم تسجيل دخولك بنجاح يرجى انشاء حساب ',
+                'data' => $data['email']
+            ], 400);
+        }
+
+
+        $token = $user->createToken('auth_token')->plainTextToken;
+        // لو الإيميل فشل ما بنوقف التسجيل (الحساب انعمل أصلاً)
+        try {
+            Mail::to($user->email)->send(new WelcomeMail($user));
+        } catch (\Throwable $e) {
+            Log::warning('Welcome mail failed: ' . $e->getMessage());
+        }
+        $stutas = true;
+        if (!$user) {
+            $stutas = false;
+        }
+        return response()->json([
+            'success' => $stutas,
+            'data' => $user->role,
+            'message' => ' تم انشاء حسابك بنجاح ',
+        ], 200)->cookie(
+            'token',                                   // اسم الكوكي
+            $token,                                    // JWT
+            60 * 24 * 7,                               // 7 أيام
+            '/',                                       // path
+            null,                                      // domain
+            app()->environment('production'),          // 🔑 secure — false في localhost
+            true,                                      // 🔑 HttpOnly
+            false,                                     // raw
+            'Lax'                                      // SameSite
+        );
     }
+
     public function logout(Request $request)
     {
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $user = $request->user();
+        // if (!$user) {
+        //     $request->user()->currentAccessToken()->delete();
+        // }
+        // // Auth::logout();
+        // return response()->json([
+        //     'success' => true,
+        //     'message' => 'تم تسجيل الخروج بنجاح',
+        // ], 200);
+        $request->user()->currentAccessToken()->delete(); // يحذف الـ token من الداتابيس
 
-        return redirect()->route('login');
+        return response()->json(['success' => true])
+            ->withoutCookie('token'); // ← يحذف الكوكي من المتصفح
     }
-
-   
 }

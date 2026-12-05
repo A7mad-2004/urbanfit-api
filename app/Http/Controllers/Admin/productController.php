@@ -12,34 +12,40 @@ use Illuminate\Support\Facades\Storage;
 class productController extends Controller
 {
     //
-    public function index(Request $request){
+    public function index(Request $request)
+    {
         $name = $request->input('name');
         $category_id = $request->input('category_id');
         $sort = $request->input('sort', 'latest');
-        $status = $request->input('status','letset');
+        $status = $request->input('status', 'letset');
         $products = Product::query()
-        ->when($name,function (Builder $query) use ($name){
-            $query->where('name','like','%'.$name.'%');
+            ->when($name, function (Builder $query) use ($name) {
+                $query->where('name', 'like', '%' . $name . '%');
             })
-            ->when($category_id,function (Builder $query) use ($category_id){
-            $query->where('category_id',$category_id);
+            ->when($category_id, function (Builder $query) use ($category_id) {
+                $query->where('category_id', $category_id);
             })
-            ->when($request->filled('status'),function (Builder $query) use ($status){
-            $query->where('is_active',$status);
+            ->when($request->filled('status'), function (Builder $query) use ($status) {
+                $query->where('is_active', $status);
             })
-            
-            ->paginate(8);
-        $categories = Category::query()->get();
-        return view('admin.Product.index',compact('products','categories','category_id','sort','name' ,'status'));
-    }
-    public function create(){
-        $categories = Category::query()->get();
-        return view('admin.Product.create',compact('categories'));
 
+            ->get();
+        $categories = Category::query()->get();
+        // return view('admin.Product.index',compact('products','categories','category_id','sort','name' ,'status'));
+        return response()->json([
+            'success' => true,
+            'message' => 'تم جلب المنتجات بنجاح',
+            'data' => $products
+        ], 200);
+    }
+    public function create()
+    {
+        $categories = Category::query()->get();
+        return view('admin.Product.create', compact('categories'));
     }
     public function store(Request $request)
     {
-      
+
         $data = $request->validate([
             'name'  => 'required',
             'description'  => 'required',
@@ -49,8 +55,8 @@ class productController extends Controller
             'quantity'  => 'required|integer',
             'image_path' => 'required|image|max:2048',
         ]);
-        
-        
+
+
         $imagePath = image_upload($request->file('image_path'), 'products');
 
 
@@ -65,10 +71,7 @@ class productController extends Controller
         $Product->image_path = $imagePath;
         $Product->is_featured = $request->boolean('is_featured');
         $Product->save();
-        return redirect()->route('products.index')->with('success','Product created successfully');
-        
-       
-        
+        return redirect()->route('products.index')->with('success', 'Product created successfully');
     }
     public function edit($id)
     {
@@ -95,7 +98,7 @@ class productController extends Controller
         $imagePath = $product->image_path;
 
         if ($request->hasFile('image_path')) {
-            $imagePath = image_upload($request->file('image_path'),'products',$product->image_path);
+            $imagePath = image_upload($request->file('image_path'), 'products', $product->image_path);
         }
 
         $product->update([
@@ -115,15 +118,14 @@ class productController extends Controller
     public function show($id)
     {
         $product = Product::query()->find('$id')->with('category');
-        return view('product.show',compact('product'));
-
+        return view('product.show', compact('product'));
     }
     public function destroy($id)
     {
         $product = Product::findOrFail($id);
-          if($product->orderItem){
+        if ($product->orderItem) {
             return redirect()->back()->with('error', 'هذا المنتج موجود فعليا في طلبات لا يمكن حذفو');
-          }
+        }
         if ($product->image_path && Storage::disk('Product')->exists($product->image_path)) {
             Storage::disk('Product')->delete($product->image_path);
         }
@@ -132,7 +134,4 @@ class productController extends Controller
 
         return redirect()->route('products.index')->with('success', 'Product deleted successfully');
     }
-   
-
-    
 }

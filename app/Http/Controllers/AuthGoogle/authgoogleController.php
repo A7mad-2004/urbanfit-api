@@ -18,37 +18,52 @@ class authgoogleController extends Controller
     {
         return Socialite::driver('google')->redirect();
     }
-   public function callback()
+    public function callback(Request $request)
     {
+        $frontend = env('FRONTEND_URL', 'http://localhost:3000');
+
         try {
             $googleUser = Socialite::driver('google')->user();
         } catch (\Exception $e) {
             Log::error('Google OAuth failed: ' . $e->getMessage());
-            return redirect()->route('login')->with('error', 'حدث خطأ أثناء تسجيل الدخول باستخدام جوجل.');
+            return redirect()->away($frontend . '/login?error=' . urlencode('حدث خطأ أثناء تسجيل الدخول باستخدام جوجل.'));
         }
 
         try {
             $user = User::firstOrCreate(
                 ['email' => $googleUser->getEmail()],
                 [
-                    'name' => $googleUser->getName() ?? $googleUser->getEmail(),
-                    'email' => $googleUser->getEmail(),
+                    'name'     => $googleUser->getName() ?? $googleUser->getEmail(),
+                    'email'    => $googleUser->getEmail(),
                     'password' => Hash::make(Str::random(24)),
-                    'privacy' => true,
+                    'privacy'  => true,
                 ]
             );
 
-            Auth::login($user);
-            session()->regenerate();
-            return match (trim(Auth::user()->role)) {
-                'admin' => redirect()->intended(route('admin.dashboard')),
-                'user' => redirect()->intended(route('landing')),
-                default => tap(redirect()->route('login'), fn () => Auth::logout())
-                    ->with('error', 'حسابك غير مصرح له بالدخول.'),
-            };
+            // المستخدم الجديد ما بيرجع فيه role (القيمة الافتراضية من الداتابيز)، فبنعمل refresh
+            if ($user->wasRecentlyCreated) {
+                $user->refresh();
+            }
+
+            $token = $user->createToken('auth_token')->plainTextToken;
+
+            // التوكن بالكوكي، والرابط فيه الدور بس عشان الفرونت يعرف وين يوجّه
+            return redirect()->away($frontend . '/login?role=' . $user->role)
+                ->cookie(
+                    'token',                            // اسم الكوكي
+                    $token,
+                    60 * 24 * 7,                        // 7 أيام
+                    '/',                                // path
+                    null,                               // domain
+                    app()->environment('production'),   // secure
+                    true,                               // HttpOnly
+                    false,                              // raw
+                    'Lax'                               // SameSite
+                );
         } catch (\Exception $e) {
             Log::error('Google user save/login failed: ' . $e->getMessage());
-            return redirect()->route('login')->with('error', 'فشل حفظ أو تسجيل الدخول باستخدام جوجل.');
+            return redirect()->away($frontend . '/login?error=' . urlencode('حدث خطأ أثناء حفظ المستخدم أو تسجيل الدخول باستخدام جوجل.'));
         }
     }
+   
 }

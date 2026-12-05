@@ -29,6 +29,7 @@ class shopController extends Controller
         }
 
         $products = Product::query()
+            ->with('category:id,name')
             ->where('quantity', ">",0)
             ->when($name, function (Builder $query) use ($name) {
                 $query->where('name', 'like', '%' . $name . '%');
@@ -42,7 +43,8 @@ class shopController extends Controller
             ->when($tab === 'featured', function (Builder $query) {
                 $query->where('is_featured', true);
             })
-            ->when($sort === 'asc'?? 'desc', function (Builder $query) use ($sort) {
+            // ترتيب حسب السعر: asc (من الأقل) أو desc (من الأعلى)
+            ->when(in_array($sort, ['asc', 'desc'], true), function (Builder $query) use ($sort) {
                 $query->orderBy('price', $sort);
             })
          
@@ -52,8 +54,34 @@ class shopController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $categories = Category::query()->get();
+        $categories = Category::query()->get(['id', 'name']);
 
-        return view('User.Shop.index', compact('products', 'categories', 'name', 'category_id', 'sort', 'tab'));
+        // نفس الشكل اللي بتقرأه صفحة /User/shop بالفرونت
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'products' => $products->getCollection()->map(fn($product) => [
+                    'id' => $product->id,
+                    'name' => $product->name,
+                    'price' => (float) $product->price,
+                    'size' => $product->size,
+                    'quantity' => (int) $product->quantity,
+                    'is_featured' => (bool) $product->is_featured,
+                    'image_url' => $product->image_path
+                        ? asset('storage/' . $product->image_path)
+                        : null,
+                    'category' => $product->category ? [
+                        'id' => $product->category->id,
+                        'name' => $product->category->name,
+                    ] : null,
+                ])->values(),
+                'categories' => $categories,
+                'pagination' => [
+                    'current_page' => $products->currentPage(),
+                    'last_page' => $products->lastPage(),
+                    'total' => $products->total(),
+                ],
+            ],
+        ]);
     }
 }

@@ -24,16 +24,16 @@ use Symfony\Component\Mailer\Transport\RoundRobinTransport;
 // Route::get('/', function () {
 //     return view('welcome');
 // });
-Route::get('login',[ authController::class,'login' ])->name('login');
-Route::post('login',[ authController::class,'sccesslogin' ])->name('successlogin');
-Route::get('register',[ authController::class,'register' ])->name('register');
-Route::post('register',[ authController::class,'sccessregister' ])->name('successregister');
+// Route::get('login',[ authController::class,'login' ])->name('login');
+// Route::post('login',[ authController::class,'sccesslogin' ])->name('successlogin');
+// Route::get('register',[ authController::class,'register' ])->name('register');
+// Route::post('register',[ authController::class,'sccessregister' ])->name('successregister');
 Route::post('logout',[ authController::class,'logout' ])->name('logout');
 /// Auth Google
 Route::get('auth/google', [authgoogleController::class, 'redirect'])->name('auth.google');
 Route::get('auth/google/callback', [authgoogleController::class, 'callback'])->name('auth.google.callback');
 // landing page
-Route::get('/', [landingController::class, 'landing'])->name('landing');
+Route::get('/landing', [landingController::class, 'landing'])->name('landing');
 // shop
 Route::get('shop', [shopController::class, 'index'])->name('shop');
 // admin
@@ -74,9 +74,8 @@ Route::put('profile', [profileController::class, 'update'])->name('profile.updat
 Route::put('profile/password', [profileController::class, 'updatePassword'])->name('profile.password.update')->middleware('auth');
 
 // cart Route
-
 Route::post('/cart/{id}/add', [cartController::class, 'store'])->name('cart.add')->middleware('auth');
-Route::delete('/cart/{id}/remove', [cartController::class, 'remove'])->name('cart.remove')->middleware('auth');
+// Route::delete('/cart/{id}/remove', [cartController::class, 'remove'])->name('cart.remove')->middleware('auth');
 Route::get('cart/clear', [cartController::class, 'clear'])->name('cart.clear')->middleware('auth');
 Route::get('/cart', [cartController::class, 'index'])->name('cart.index')->middleware('auth');
 Route::post('/cart/apply-coupon', [cartController::class, 'apply'])->name('cart.applyCoupon')->middleware('auth');
