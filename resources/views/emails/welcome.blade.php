@@ -1,126 +1,83 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>أهلاً فيك بعيلة UrbanFit</title>
-    
-    
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    
-    
-    <link rel="stylesheet" href="emailwelcom.css">
-</head>
-<body>
+@extends('emails.layout')
 
-    <table role="presentation" class="email-container" cellpadding="0" cellspacing="0" border="0">
+@php
+    // الأيقونات PNG بتنضمّن جوّا الإيميل نفسه (cid) عشان تظهر بكل برامج الإيميل حتى بدون إنترنت للسيرفر
+    $icon = fn (string $name) => $message->embed(public_path("email/icons/{$name}.png"));
+@endphp
+
+@section('title', 'أهلاً فيك بعيلة UrbanFit')
+@section('preheader', 'حسابك صار جاهز — وهديتك الأولى مستنياك بالإيميل.')
+
+@section('content')
+    {{-- الترحيب --}}
+    <tr>
+        <td align="right" style="padding:14px 36px 0; text-align:right;">
+            <h1 style="margin:0; font-size:22px; line-height:1.5; font-weight:800; color:#2D2A26;">أهلاً فيك، {{ $name }}</h1>
+            <p style="margin:10px 0 0; font-size:14.5px; line-height:1.9; color:#6B655C;">
+                حسابك على UrbanFit صار جاهز. من هلق فيك تتصفح أحدث التشكيلات، تضيف اللي بيعجبك للسلة، وتتابع طلباتك أول بأول من حسابك.
+            </p>
+        </td>
+    </tr>
+
+    {{-- الزر --}}
+    <tr>
+        <td align="right" style="padding:24px 36px 4px; text-align:right;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                    <td bgcolor="#2D2A26" style="border-radius:12px; background-color:#2D2A26;">
+                        <a href="{{ $shopUrl }}" style="display:inline-block; padding:14px 34px; font-size:14.5px; font-weight:700; color:#F5EFE6; text-decoration:none; border-radius:12px;">تصفّح المتجر الآن</a>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+
+    {{-- المزايا --}}
+    <tr>
+        <td style="padding:32px 24px 4px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                    @foreach ([
+                        ['truck',    'توصيل لباب البيت',   'لعنوانك اللي بتحدده بالطلب'],
+                        ['banknote', 'الدفع عند الاستلام', 'ادفع لما يوصلك طلبك'],
+                        ['ticket',   'كوبونات حصرية',      'خصومات لأعضاء UrbanFit بس'],
+                    ] as [$iconName, $title, $desc])
+                        <td width="33%" align="center" valign="top" style="width:33%; padding:0 8px; text-align:center; vertical-align:top;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+                                <tr>
+                                    <td width="56" height="56" align="center" valign="middle" bgcolor="#F5EFE6" style="width:56px; height:56px; border-radius:28px; background-color:#F5EFE6;">
+                                        <img src="{{ $icon($iconName) }}" width="26" height="26" alt="" style="display:block; width:26px; height:26px; border:0;">
+                                    </td>
+                                </tr>
+                            </table>
+                            <div style="margin-top:10px; font-size:13px; font-weight:700; color:#2D2A26;">{{ $title }}</div>
+                            <div style="margin-top:3px; font-size:12px; line-height:1.6; color:#A8A099;">{{ $desc }}</div>
+                        </td>
+                    @endforeach
+                </tr>
+            </table>
+        </td>
+    </tr>
+
+    {{-- كوبون الترحيب --}}
+    @if ($couponCode)
         <tr>
-            <td align="center">
-
-                <table role="presentation" class="email-root" cellpadding="0" cellspacing="0" border="0" dir="rtl">
-                    
-                   
+            <td style="padding:28px 36px 0;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FAF7F2"
+                       style="background-color:#FAF7F2; border:1.5px dashed #D97757; border-radius:14px;">
                     <tr>
-                        <td class="top-bar">&nbsp;</td>
-                    </tr>
-
-                    
-                    <tr>
-                        <td class="logo-area">
-                            <span class="logo-text">Urban<span>Fit</span></span>
+                        <td align="center" style="padding:20px; text-align:center;">
+                            <div style="font-size:12px; font-weight:700; color:#D97757;">هديتك الأولى</div>
+                            <div style="margin-top:6px; font-size:24px; font-weight:800; letter-spacing:2px; color:#2D2A26; direction:ltr;">{{ $couponCode }}</div>
+                            <div style="margin-top:6px; font-size:12.5px; color:#6B655C;">خصم على أول طلب — اكتب الكود بصفحة السلة</div>
                         </td>
                     </tr>
-
-                  
-                    <tr>
-                        <td class="welcome-area">
-                            <div class="welcome-title">أهلاً فيك، {{ $name }}</div>
-                            <p class="welcome-text">
-                                حسابك على UrbanFit صار جاهز. من هلق فيك تتصفح أحدث صيحات الأحذية، تتابع طلباتك أول بأول، وتستخدم كوبونات الخصم مباشرة من حسابك.
-                            </p>
-                        </td>
-                    </tr>
-
-                   
-                    <tr>
-                        <td class="btn-area">
-                            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                                <tr>
-                                    <td class="btn-primary">
-                                        <a href="{{ $shopUrl }}">تصفّح المجموعة الآن</a>
-                                    </td>
-                                </tr>
-                            </table>
-                        </td>
-                    </tr>
-
-                    
-                    <tr>
-                        <td class="features-area">
-                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                                <tr>
-                                    <td class="feature-col">
-                                        <i class="fas fa-box feature-icon"></i>
-                                        <div class="feature-title">توصيل سريع</div>
-                                        <div class="feature-desc">لعنوانك خلال أيام قليلة</div>
-                                    </td>
-                                    <td class="feature-col">
-                                        <i class="fas fa-undo feature-icon"></i>
-                                        <div class="feature-title">إرجاع سهل</div>
-                                        <div class="feature-desc">غيّر المقاس بكل بساطة</div>
-                                    </td>
-                                    <td class="feature-col">
-                                        <i class="fas fa-ticket-alt feature-icon"></i>
-                                        <div class="feature-title">كوبونات حصرية</div>
-                                        <div class="feature-desc">خصومات لأعضاء UrbanFit بس</div>
-                                    </td>
-                                </tr>
-                            </table>
-                        </td>
-                    </tr>
-
-                   
-                    @if($couponCode)
-                    <tr>
-                        <td class="coupon-area">
-                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="coupon-box">
-                                <tr>
-                                    <td class="coupon-content">
-                                        <div class="coupon-label">هديتك الأولى</div>
-                                        <div class="coupon-code">{{ $couponCode }}</div>
-                                        <div class="coupon-desc">خصم على أول طلب — استخدمه من صفحة السلة</div>
-                                    </td>
-                                </tr>
-                            </table>
-                        </td>
-                    </tr>
-                    @endif
-
-                    <!-- الفاصل -->
-                    <tr>
-                        <td class="divider">
-                            <div class="divider-line"></div>
-                        </td>
-                    </tr>
-
-                    <!-- الفوتر -->
-                    <tr>
-                        <td class="footer-area">
-                            <p class="footer-text">
-                                وصلك هذا الإيميل لأنك سجّلت حساب جديد على UrbanFit.<br>
-                                <a href="{{ $helpUrl ?? '#' }}" class="footer-link">مركز المساعدة</a>
-                                &nbsp;·&nbsp;
-                                <a href="{{ $unsubscribeUrl ?? '#' }}" class="footer-link-muted">إلغاء الاشتراك</a>
-                            </p>
-                            <p class="copyright">© {{ date('Y') }} UrbanFit. جميع الحقوق محفوظة.</p>
-                        </td>
-                    </tr>
-
                 </table>
-
             </td>
         </tr>
-    </table>
+    @endif
+@endsection
 
-</body>
-</html>
+@section('footer_note')
+    وصلك هذا الإيميل لأنك سجّلت حساب جديد على UrbanFit.
+@endsection

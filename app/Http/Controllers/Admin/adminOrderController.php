@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\OrderStatusMail;
 use App\Models\Coupon;
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Mpdf\Mpdf;
 
 class adminorderController extends Controller
@@ -96,7 +99,15 @@ class adminorderController extends Controller
             'status' => $request->input('status')
             ]);
 
-       
+        // إيميل للزبون إذا الحالة تغيّرت فعلاً (قبول أو إلغاء)
+        // لو الإيميل فشل ما بنوقف تغيير الحالة، بس بنسجّل الخطأ
+        if ($order->wasChanged('status') && $order->user?->email) {
+            try {
+                Mail::to($order->user->email)->send(new OrderStatusMail($order));
+            } catch (\Throwable $e) {
+                Log::warning("Order #{$order->id} status mail failed: " . $e->getMessage());
+            }
+        }
 
         return redirect()->route('AdminOrders.show', $order->id)->with('success', );
     }

@@ -52,6 +52,7 @@ The project is split into two repositories:
 - Profile: update account details and change the password.
 - Registration, login, and **Login with Google**.
 - A **welcome email** after registration, with a welcome coupon code.
+- An **order status email** when an admin accepts or cancels an order, with a progress tracker and the order summary.
 
 ### Admin
 - Dashboard: total sales, number of users, number of orders, and the 10 latest orders.
@@ -71,7 +72,7 @@ The project is split into two repositories:
 - Laravel Socialite: Google OAuth
 - [`awais69735/recommendation-engine`](https://packagist.org/packages/awais69735/recommendation-engine): recommendations
 - mPDF: PDF invoices
-- Laravel Mail: welcome email
+- Laravel Mail: welcome and order status emails
 - Eloquent ORM: SQLite by default, MySQL supported (the sales forecast needs MySQL, see below)
 - Dev tools: Laravel Pint, Pail, Sail, PHPUnit
 
@@ -250,13 +251,17 @@ app/
 │   └── Middleware/
 │       ├── CheckisAdmin.php      # "admin" alias
 │       └── TokenFromCookie.php   # cookie "token" → Bearer header
-├── Mail/WelcomeMail.php
+├── Mail/
+│   ├── WelcomeMail.php
+│   └── OrderStatusMail.php       # sent from adminOrderController@updateStatus
 ├── Models/
 └── Services/
     ├── RFMAnalysisService.php
     └── SalesForecastService.php
 config/recommendation.php         # recommendation engine settings
-resources/views/                  # Blade views (admin pages, invoice, welcome email)
+resources/views/                  # Blade views (admin pages, invoice)
+resources/views/emails/           # email templates (shared layout, welcome, order status)
+public/email/icons/               # email icons (PNG, brand color, embedded in each email)
 routes/api.php                    # main JSON API
 routes/web.php                    # Blade admin pages and the PDF invoice
 ```
@@ -287,7 +292,7 @@ GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GOOGLE_REDIRECT_URI=http://localhost:8000/api/auth/google/callback
 
-# Welcome email (MAIL_MAILER=log writes emails to storage/logs instead of sending them)
+# Emails (MAIL_MAILER=log writes emails to storage/logs instead of sending them)
 MAIL_MAILER=smtp
 MAIL_HOST=
 MAIL_PORT=
