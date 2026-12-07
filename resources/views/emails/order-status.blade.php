@@ -7,7 +7,7 @@
 
     // مراحل الطلب بالترتيب (نفس أسماء الفرونت). الملغي ما إله شريط تتبّع.
     $steps = ['تم الطلب', 'قيد المراجعة', 'مقبول'];
-    $reached = ['pending' => 1, 'completed' => 2][$statusKey] ?? null;
+    $reached = ['قيد_المراجعة' => 1, 'مقبول' => 2][$statusKey] ?? null;
 @endphp
 
 @section('title', $status['title'])

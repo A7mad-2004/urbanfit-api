@@ -15,9 +15,9 @@ use Illuminate\Support\Facades\DB;
 class orderController extends Controller
 {
     // الحالات الموجودة في جدول orders (enum)
-    private const STATUSES = ['pending', 'completed', 'cancelled'];
+    private const STATUSES = ['قيد_المراجعة', 'مقبول', 'مرفوض', 'مرجع', 'ملغي'];
 
-    // GET /api/orders?status=pending&page=1
+    // GET /api/orders?status=قيد_المراجعة&page=1
     // طلبات المستخدم الحالي فقط، 10 بكل صفحة
     public function index(Request $request)
     {
@@ -153,7 +153,7 @@ class orderController extends Controller
     }
 
     // DELETE /api/orders/{id}
-    // إلغاء الطلب: بيصير cancelled وبترجع الكميات للمخزون (مسموح بس لما يكون pending)
+    // إلغاء الطلب: بيصير ملغي وبترجع الكميات للمخزون (مسموح بس لما يكون قيد_المراجعة)
     public function destroy(Request $request, $id)
     {
         $order = Order::query()
@@ -165,7 +165,7 @@ class orderController extends Controller
             return response()->json(['success' => false, 'message' => 'الطلب غير موجود'], 404);
         }
 
-        if ($order->status !== 'pending') {
+        if ($order->status !== 'قيد_المراجعة') {
             return response()->json(['success' => false, 'message' => 'لا يمكن إلغاء طلب تمت معالجته'], 422);
         }
 
@@ -174,7 +174,7 @@ class orderController extends Controller
                 $item->product?->increment('quantity', $item->quantity);
             }
             $order->coupon?->increment('limited_order');
-            $order->update(['status' => 'cancelled']);
+            $order->update(['status' => 'ملغي']);
         });
 
         return response()->json([
@@ -204,7 +204,7 @@ class orderController extends Controller
 
         $result = [
             'id' => $order->id,
-            'status' => $order->status ?? 'pending',
+            'status' => $order->status ?? 'قيد_المراجعة',
             'total_amount' => (float) $order->total_amount,
             'created_at' => $order->created_at?->toIso8601String(),
             'items_count' => $order->items->count(),

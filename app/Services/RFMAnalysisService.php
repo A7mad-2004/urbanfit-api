@@ -14,7 +14,7 @@ class RFMAnalysisService
         $today = Carbon::now();
 
         // 2. جلب الطلبات المكتملة وتجميعها حسب العميل
-        $customers = Order::where('status', 'completed')
+        $customers = Order::where('status', 'مقبول')
             ->selectRaw('
                 user_id,
                 MAX(created_at) as last_order,

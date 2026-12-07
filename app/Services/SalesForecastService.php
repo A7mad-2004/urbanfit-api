@@ -9,7 +9,7 @@ class SalesForecastService
     public function forecast()
     {
         // مبيعات الشهور الكاملة فقط، مرتبة من الأقدم للأحدث
-        $sales = Order::where('status', 'completed')
+        $sales = Order::where('status', 'مقبول')
             ->where('created_at', '<', now()->startOfMonth())
             ->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as month, SUM(total_amount) as total")
             ->groupBy('month')
