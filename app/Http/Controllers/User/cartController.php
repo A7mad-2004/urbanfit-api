@@ -150,22 +150,17 @@ class cartController extends Controller
     {
         $user = $request->user();
         // جلب السلة الخاصة بالمستخدم
-        $cart = Cart::where('user_id', $user->id);
-        // $item = $cart->item;
+        $cart = Cart::where('user_id',  $user->id)->first();
 
         if ($cart) {
-            //  (جميع العناصر من السلة)
+            // حذف جميع العناصر من السلة
             CartItem::where('cart_id', $cart->id)->delete();
-
-            // أو: $cart->items()->delete();
         }
 
         return response()->json(
             [
                 'success' => true,
                 'message' => 'تم تفريغ السلة بنجاح',
-                'lacation' => 'cart.index',
-
             ],
             200
         );

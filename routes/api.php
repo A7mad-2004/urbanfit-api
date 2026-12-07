@@ -56,6 +56,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/applycoupon', [cartController::class, 'apply']);
     Route::post('/cart/{id}/add', [cartController::class, 'store']);
     Route::delete('/cart/{id}/remove', [cartController::class, 'remove']);
+    Route::delete('/cart/clear', [cartController::class, 'clear']);
     // تعديل عنصر بالسلة ({id} = رقم عنصر السلة)
     Route::get('/cart/{id}/edit', [UserProductController::class, 'edit']);
     Route::put('/cart/{id}/update', [UserProductController::class, 'update']);

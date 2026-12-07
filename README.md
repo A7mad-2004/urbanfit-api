@@ -215,6 +215,7 @@ Base URL: `http://localhost:8000/api`
 | GET | `/cart/{itemId}/edit` | Get a cart item |
 | PUT | `/cart/{itemId}/update` | Update a cart item's quantity or size |
 | DELETE | `/cart/{itemId}/remove` | Remove a cart item |
+| DELETE | `/cart/clear` | Remove all items from the cart |
 | POST | `/applycoupon` | Preview a discount. Body: `coupon_code`, `total` |
 | GET | `/orders` | My orders. Query: `status`, `page` |
 | POST | `/orders` | Place an order. Body: `address`, `coupon_code?` |
