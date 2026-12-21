@@ -61,7 +61,7 @@ class authController extends Controller
             $token,                                    // JWT
             60 * 24 * 7,                               // 7 أيام
             '/',                                       // path
-            null,                                      // domain
+            config('app.cookie_domain'),               // domain,                                      
             app()->environment('production'),          // 🔑 secure — false في localhost
             true,                                      // 🔑 HttpOnly
             false,                                     // raw
@@ -124,7 +124,7 @@ class authController extends Controller
             $token,                                    // JWT
             60 * 24 * 7,                               // 7 أيام
             '/',                                       // path
-            null,                                      // domain
+            config('app.cookie_domain'),                                      // domain
             app()->environment('production'),          // 🔑 secure — false في localhost
             true,                                      // 🔑 HttpOnly
             false,                                     // raw
@@ -146,6 +146,6 @@ class authController extends Controller
         $request->user()->currentAccessToken()->delete(); // يحذف الـ token من الداتابيس
 
         return response()->json(['success' => true])
-            ->withoutCookie('token'); // ← يحذف الكوكي من المتصفح
+            ->withoutCookie('token', '/', config('app.cookie_domain')); // ← يحذف الكوكي من المتصفح
     }
 }

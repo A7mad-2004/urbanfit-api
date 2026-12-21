@@ -54,7 +54,7 @@ class authgoogleController extends Controller
                     $token,
                     60 * 24 * 7,                        // 7 أيام
                     '/',                                // path
-                    null,                               // domain
+                    config('app.cookie_domain'),                               // domain
                     app()->environment('production'),   // secure
                     true,                               // HttpOnly
                     false,                              // raw

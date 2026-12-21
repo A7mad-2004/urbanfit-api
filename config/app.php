@@ -56,7 +56,7 @@ return [
 
     // رابط الفرونت (Next.js) — بنستخدمه بالإيميلات عشان الأزرار توديه على صفحات الفرونت
     'frontend_url' => rtrim(env('FRONTEND_URL', 'http://localhost:3000'), '/'),
-
+    'cookie_domain' => env('COOKIE_DOMAIN'),
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
