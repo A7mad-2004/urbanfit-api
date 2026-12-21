@@ -28,7 +28,8 @@ class RFMController extends Controller
             ->when($request->segment, function ($query, $segment) {
                 $query->where('segment', $segment);
             })
-            ->orderByDesc('rfm_score')
+            // rfm_score مخزن كنص، فبنرتب بمجموع الدرجات كرقم
+            ->orderByRaw('r_score + f_score + m_score DESC')
             ->paginate(15);
 
         // إحصائيات شرائح العملاء

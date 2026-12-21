@@ -20,12 +20,27 @@ class couponController extends Controller
             ->latest()
             ->paginate(8);
 
-        return view('admin.Coupon.index', compact('coupons', 'code'));
+        return response()->json([
+            'success' => true,
+            'message' => 'تم جلب الكوبونات بنجاح',
+            'data' => [
+                'coupons' => $coupons->getCollection()->map(fn($coupon) => $this->formatCoupon($coupon))->values(),
+                'pagination' => [
+                    'current_page' => $coupons->currentPage(),
+                    'last_page' => $coupons->lastPage(),
+                    'total' => $coupons->total(),
+                ],
+            ],
+        ], 200);
     }
 
     public function create()
     {
-        return view('admin.Coupon.create');
+        // ما في بيانات لازمة لفورم الإضافة
+        return response()->json([
+            'success' => true,
+            'data' => [],
+        ], 200);
     }
 
     public function store(Request $request)
@@ -36,16 +51,28 @@ class couponController extends Controller
             'limited_order'   => 'required|integer|min:0',
         ]);
 
-        Coupon::create($data);
+        $coupon = Coupon::create($data);
 
-        return redirect()->route('coupons.index')->with('success', 'تم إضافة الكوبون بنجاح');
+        return response()->json([
+            'success' => true,
+            'message' => 'تم إضافة الكوبون بنجاح',
+            'data' => [
+                'coupon' => $this->formatCoupon($coupon),
+            ],
+        ], 201);
     }
 
     public function edit($id)
     {
         $coupon = Coupon::findOrFail($id);
 
-        return view('admin.Coupon.edit', compact('coupon'));
+        return response()->json([
+            'success' => true,
+            'message' => 'تم جلب بيانات الكوبون بنجاح',
+            'data' => [
+                'coupon' => $this->formatCoupon($coupon),
+            ],
+        ], 200);
     }
 
     public function update(Request $request, $id)
@@ -60,7 +87,13 @@ class couponController extends Controller
 
         $coupon->update($data);
 
-        return redirect()->route('coupons.index')->with('success', 'تم تحديث الكوبون بنجاح');
+        return response()->json([
+            'success' => true,
+            'message' => 'تم تحديث الكوبون بنجاح',
+            'data' => [
+                'coupon' => $this->formatCoupon($coupon),
+            ],
+        ], 200);
     }
 
     public function destroy($id)
@@ -68,6 +101,22 @@ class couponController extends Controller
         $coupon = Coupon::findOrFail($id);
         $coupon->delete();
 
-        return redirect()->route('coupons.index')->with('success', 'تم حذف الكوبون بنجاح');
+        return response()->json([
+            'success' => true,
+            'message' => 'تم حذف الكوبون بنجاح',
+        ], 200);
+    }
+
+    // شكل الكوبون اللي بيوصل للفرونت
+    private function formatCoupon(Coupon $coupon): array
+    {
+        return [
+            'id' => $coupon->id,
+            'code' => $coupon->code,
+            'discount_amount' => (float) $coupon->discount_amount,
+            'limited_order' => (int) $coupon->limited_order,
+            'used_count' => (int) $coupon->used_count,
+            'created_at' => $coupon->created_at,
+        ];
     }
 }

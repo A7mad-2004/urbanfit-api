@@ -30,7 +30,18 @@ class adminorderController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.order.index', compact('orders', 'status', 'orderId'));
+        return response()->json([
+            'success' => true,
+            'message' => 'تم جلب الطلبات بنجاح',
+            'data' => [
+                'orders' => $orders->getCollection()->map(fn($order) => $this->formatOrder($order))->values(),
+                'pagination' => [
+                    'current_page' => $orders->currentPage(),
+                    'last_page' => $orders->lastPage(),
+                    'total' => $orders->total(),
+                ],
+            ],
+        ], 200);
     }
      public function show(int $id){
 
@@ -41,7 +52,7 @@ class adminorderController extends Controller
         $items = $order->items;
 
         $total = $items->sum(function ($item) {
-            return $item->quantity * $item->product->price;
+            return $item->quantity * ($item->product->price ?? 0); // المنتج ممكن يكون محذوف
         });
 
         $discount = 0;
@@ -49,7 +60,33 @@ class adminorderController extends Controller
             $coupon = Coupon::query()->where('id', $order->coupon_id)->first();
             $discount = applyCouponforview($coupon->code, $total);
         }
-        return view('admin.order.order_show', compact('order','total','discount'));
+        return response()->json([
+            'success' => true,
+            'message' => 'تم جلب الطلب بنجاح',
+            'data' => [
+                'order' => array_merge($this->formatOrder($order), [
+                    'subtotal' => (float) $total,
+                    'discount' => (float) $discount,
+                    'coupon' => $order->coupon ? [
+                        'code' => $order->coupon->code,
+                        'discount_amount' => (float) $order->coupon->discount_amount,
+                    ] : null,
+                    'items' => $items->map(fn($item) => [
+                        'id' => $item->id,
+                        'quantity' => (int) $item->quantity,
+                        'size' => $item->size,
+                        'product' => $item->product ? [
+                            'id' => $item->product->id,
+                            'name' => $item->product->name,
+                            'price' => (float) $item->product->price,
+                            'image_url' => $item->product->image_path
+                                ? asset('storage/' . $item->product->image_path)
+                                : null,
+                        ] : null,
+                    ])->values(),
+                ]),
+            ],
+        ], 200);
     }
 
     public function invoice(int $id)
@@ -61,7 +98,7 @@ class adminorderController extends Controller
         $items = $order->items;
 
         $total = $items->sum(function ($item) {
-            return $item->quantity * $item->product->price;
+            return $item->quantity * ($item->product->price ?? 0); // المنتج ممكن يكون محذوف
         });
 
         $discount = 0;
@@ -109,6 +146,31 @@ class adminorderController extends Controller
             }
         }
 
-        return redirect()->route('AdminOrders.show', $order->id)->with('success', );
+        return response()->json([
+            'success' => true,
+            'message' => 'تم تحديث حالة الطلب بنجاح',
+            'data' => [
+                'order' => $this->formatOrder($order),
+            ],
+        ], 200);
+    }
+
+    // شكل الطلب اللي بيوصل للفرونت
+    private function formatOrder(Order $order): array
+    {
+        return [
+            'id' => $order->id,
+            'status' => $order->status,
+            'total_amount' => (float) $order->total_amount,
+            'payment_method' => $order->payment_method,
+            'address' => $order->address,
+            'created_at' => $order->created_at,
+            'user' => $order->user ? [
+                'id' => $order->user->id,
+                'name' => $order->user->name,
+                'email' => $order->user->email,
+                'phone' => $order->user->phone,
+            ] : null,
+        ];
     }
 }

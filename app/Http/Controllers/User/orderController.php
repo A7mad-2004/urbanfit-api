@@ -101,6 +101,7 @@ class orderController extends Controller
             if ($coupon) {
                 $total = $subtotal - ($subtotal * $coupon->discount_amount) / 100;
                 $coupon->decrement('limited_order');
+                $coupon->increment('used_count'); // مرات استخدام الكوبون
             }
 
             $order = Order::create([
@@ -174,6 +175,7 @@ class orderController extends Controller
                 $item->product?->increment('quantity', $item->quantity);
             }
             $order->coupon?->increment('limited_order');
+            $order->coupon?->decrement('used_count'); // الطلب انلغى فالاستخدام ما بينحسب
             $order->update(['status' => 'ملغي']);
         });
 

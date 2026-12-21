@@ -22,12 +22,29 @@ class categoryController extends Controller
             ->latest()
             ->paginate(8);
 
-        return view('admin.Category.index', compact('categories', 'name'));
+        return response()->json([
+            'success' => true,
+            'message' => 'تم جلب التصنيفات بنجاح',
+            'data' => [
+                'categories' => $categories->getCollection()->map(fn($category) => array_merge($this->formatCategory($category), [
+                    'products_count' => (int) $category->products_count,
+                ]))->values(),
+                'pagination' => [
+                    'current_page' => $categories->currentPage(),
+                    'last_page' => $categories->lastPage(),
+                    'total' => $categories->total(),
+                ],
+            ],
+        ], 200);
     }
 
     public function create()
     {
-        return view('admin.Category.create');
+        // ما في بيانات لازمة لفورم الإضافة
+        return response()->json([
+            'success' => true,
+            'data' => [],
+        ], 200);
     }
 
     public function store(Request $request)
@@ -47,14 +64,26 @@ class categoryController extends Controller
         $category->image = $imagePath;
         $category->save();
 
-        return redirect()->route('categories.index')->with('success', 'تم إضافة التصنيف بنجاح');
+        return response()->json([
+            'success' => true,
+            'message' => 'تم إضافة التصنيف بنجاح',
+            'data' => [
+                'category' => $this->formatCategory($category),
+            ],
+        ], 201);
     }
 
     public function edit($id)
     {
         $category = Category::findOrFail($id);
 
-        return view('admin.Category.edit', compact('category'));
+        return response()->json([
+            'success' => true,
+            'message' => 'تم جلب بيانات التصنيف بنجاح',
+            'data' => [
+                'category' => $this->formatCategory($category),
+            ],
+        ], 200);
     }
 
     public function update(Request $request, $id)
@@ -76,7 +105,13 @@ class categoryController extends Controller
             'image' => $imagePath,
         ]);
 
-        return redirect()->route('categories.index')->with('success', 'تم تحديث التصنيف بنجاح');
+        return response()->json([
+            'success' => true,
+            'message' => 'تم تحديث التصنيف بنجاح',
+            'data' => [
+                'category' => $this->formatCategory($category),
+            ],
+        ], 200);
     }
 
     public function destroy($id)
@@ -84,7 +119,10 @@ class categoryController extends Controller
         $category = Category::findOrFail($id);
 
         if ($category->products()->exists()) {
-            return redirect()->back()->with('error', 'هذا التصنيف يحتوي على منتجات لا يمكن حذفه');
+            return response()->json([
+                'success' => false,
+                'message' => 'هذا التصنيف يحتوي على منتجات لا يمكن حذفه',
+            ], 409);
         }
 
         if ($category->image && Storage::disk('Product')->exists($category->image)) {
@@ -93,6 +131,22 @@ class categoryController extends Controller
 
         $category->delete();
 
-        return redirect()->route('categories.index')->with('success', 'تم حذف التصنيف بنجاح');
+        return response()->json([
+            'success' => true,
+            'message' => 'تم حذف التصنيف بنجاح',
+        ], 200);
+    }
+
+    // شكل التصنيف اللي بيوصل للفرونت
+    private function formatCategory(Category $category): array
+    {
+        return [
+            'id' => $category->id,
+            'name' => $category->name,
+            'image_url' => $category->image
+                ? asset('storage/' . $category->image)
+                : null,
+            'created_at' => $category->created_at,
+        ];
     }
 }

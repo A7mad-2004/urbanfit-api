@@ -15,14 +15,15 @@ class UserProductController extends Controller
     //
     public function show($id)
     {
-        $user = Auth::user();
+        // الراوت مفتوح للكل، فلازم نحدد sanctum عشان نعرف المستخدم إذا مسجل
+        $user = Auth::guard('sanctum')->user();
         $product = Product::query()->with('category')->findOrFail($id);
         if ($user) {
             $product->trackView($user);
         }
         // المنتجات الرائجة
-        $trending = Recommendation::foruser($user)
-            ->using('trending');
+        // دوال المكتبة بترجع RecommendationResult، والمنتج نفسه جوا model
+        $trending = Recommendation::trending('week', 4)->pluck('model');
         // حسب الفئة
         $categoryRecommendations = Product::where('category_id', $product->category_id)
             ->where('id', '!=', $product->id) // استبعاد المنتج الحالي
@@ -30,17 +31,14 @@ class UserProductController extends Controller
             ->take(4) // جلب 4 منتجات من نفس الفئة
             ->get();
         // حسب التعاونية
-        $recommendations = Recommendation::forItem($product->id) //  نمرر المنتجات
-            ->using('collaborative_item_based')
-            ->limit(10)
-            ->get();
+        $recommendations = Recommendation::itemBased($product, 10)->pluck('model');
 
-        //  استبعاد المنتجات التي في السلة أصلاً من التوصيات
-        $recommendations = $recommendations->whereNotIn('id', $product->id);
-
-        // لو ما في توصيات يعني المستخدم جديد رجعلو توصيات عامة
+        // لو ما في توصيات يعني المنتج جديد رجعلو توصيات عامة (بدون المنتج الحالي)
         if ($recommendations->isEmpty()) {
-            $recommendations = Product::getPopular(4);
+            $recommendations = Product::popular(5)
+                ->pluck('model')
+                ->where('id', '!=', $product->id)
+                ->take(4);
         }
         return response()->json([
             'success' => true,

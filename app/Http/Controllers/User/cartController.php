@@ -34,6 +34,7 @@ class cartController extends Controller
                 'data' => ['items' => [], 'total' => 0],
             ]);
         } else {
+            $cart->items->filter(fn($item) => !$item->product)->each->delete();   // ← السطر الجديد
             // المنتجات المحذوفة بنشيلها من السلة عشان ما يصير خطأ
             $items = $cart->items->filter(fn($item) => $item->product)->values();
 

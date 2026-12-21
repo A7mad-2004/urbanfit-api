@@ -32,7 +32,7 @@ class SalesForecastService
             if ($sales[$i - 1] > 0) {
                 $growth[] = ($sales[$i] - $sales[$i - 1]) / $sales[$i - 1];
             }
-        }
+        } // 0.4
         $avgGrowth = count($growth) ? array_sum($growth) / count($growth) : 0;
         $avgGrowth = max(-0.5, min(0.5, $avgGrowth)); 
         $growthForecast = $sales->last() * (1 + $avgGrowth);

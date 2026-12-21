@@ -4,12 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CustomerRfmScore extends Model
 {
-    //
-    use SoftDeletes;
+    // بدون SoftDeletes: الجدول ما فيه deleted_at، والنتائج بتنحسب من جديد كل تحليل
     protected $fillable = [
         'user_id',
         'recency',

@@ -3,16 +3,27 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class profileController extends Controller
 {
-    public function edit()
+//     public function edit()
+//     {
+//         $user = Auth::user();
+//         return view('User.Profile.edit', compact('user'));
+//     }
+
+    // GET /api/profile
+    // بيانات المستخدم الحالي لصفحة /User/profile
+    public function show(Request $request)
     {
-        $user = Auth::user();
-        return view('User.Profile.edit', compact('user'));
+        return response()->json([
+            'success' => true,
+            'data' => $request->user()->only(['name', 'email', 'phone']),
+        ]);
     }
 
     public function update(Request $request)
@@ -26,8 +37,8 @@ class profileController extends Controller
         ]);
 
         $user->update($data);
-
-        return back()->with('success', 'تم تحديث بياناتك بنجاح');
+        return response()->json(['message' => 'تم تحديث بياناتك بنجاح'], 200);
+        // return back()->with('success', 'تم تحديث بياناتك بنجاح');
     }
 
     public function updatePassword(Request $request)
@@ -43,6 +54,6 @@ class profileController extends Controller
             'password' => Hash::make($data['password']),
         ]);
 
-        return back()->with('success', 'تم تغيير كلمة المرور بنجاح');
+        return response()->json(['message' => 'تم تغيير كلمة المرور بنجاح'], 200);
     }
 }
