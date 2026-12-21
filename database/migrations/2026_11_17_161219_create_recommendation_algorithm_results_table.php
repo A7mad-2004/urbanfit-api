@@ -13,7 +13,8 @@ return new class extends Migration
         Schema::create(config('recommendation.tables.algorithm_results', 'recommendation_algorithm_results'), function (Blueprint $table) {
             $table->id();
             $table->string('algorithm', 50);
-            $table->morphs('recommendable');
+            // اسم الـ index محدد بإيدنا لأن الاسم التلقائي أطول من 64 حرف (حد MySQL)
+            $table->morphs('recommendable', 'rec_algorithm_results_recommendable_index');
             $table->decimal('score', 12, 6)->default(0);
             $table->json('details')->nullable();
             $table->timestamp('calculated_at')->useCurrent();
