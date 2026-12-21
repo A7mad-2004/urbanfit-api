@@ -26,7 +26,8 @@ return [
 
     'allowed_headers' => ['*'],
 
-    'exposed_headers' => [],
+    // بدونها المتصفح بيخبي Retry-After عن الفرونت (لأنه على دومين تاني)، فما بيعرف كم ثانية يستنى
+    'exposed_headers' => ['Retry-After'],
 
     'max_age' => 0,
 

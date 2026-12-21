@@ -37,8 +37,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
 
 
-Route::post('/login', [authController::class, 'sccesslogin'])->middleware('throttle:5,1140');
-Route::post('/register', [authController::class, 'sccessregister'])->middleware('throttle:5,1140');
+// 5 محاولات بالدقيقة، وبعدها بيستنى لحد ما تخلص الدقيقة (429 + Retry-After بالثواني)
+Route::post('/login', [authController::class, 'sccesslogin'])->middleware('throttle:5,1');
+Route::post('/register', [authController::class, 'sccessregister'])->middleware('throttle:5,1');
 Route::post('/logout', [authController::class, 'logout'])->name('api.logout')->middleware('auth:sanctum');
 
 // // google Auth   
