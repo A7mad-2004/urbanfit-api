@@ -56,12 +56,13 @@ class authController extends Controller
                 'message' => 'صلاحية المستخدم غير معروفة',
             ], 403),
         };
-        return $response->cookie(
+        // نمسح أي كوكي token قديم محفوظ على api.urbanfit.art بس، عشان ما يضل في كوكيين بنفس الاسم
+        return $response->withoutCookie('token')->cookie(
             'token',                                   // اسم الكوكي
             $token,                                    // JWT
             60 * 24 * 7,                               // 7 أيام
             '/',                                       // path
-            config('app.cookie_domain'),               // domain,                                      
+            config('app.cookie_domain'),               // domain
             app()->environment('production'),          // 🔑 secure — false في localhost
             true,                                      // 🔑 HttpOnly
             false,                                     // raw
@@ -119,12 +120,12 @@ class authController extends Controller
             'success' => $stutas,
             'data' => $user->role,
             'message' => ' تم انشاء حسابك بنجاح ',
-        ], 200)->cookie(
+        ], 200)->withoutCookie('token')->cookie( // نمسح القديم ونحط الجديد
             'token',                                   // اسم الكوكي
             $token,                                    // JWT
             60 * 24 * 7,                               // 7 أيام
             '/',                                       // path
-            config('app.cookie_domain'),                                      // domain
+            config('app.cookie_domain'),               // domain
             app()->environment('production'),          // 🔑 secure — false في localhost
             true,                                      // 🔑 HttpOnly
             false,                                     // raw
@@ -146,6 +147,7 @@ class authController extends Controller
         $request->user()->currentAccessToken()->delete(); // يحذف الـ token من الداتابيس
 
         return response()->json(['success' => true])
-            ->withoutCookie('token', '/', config('app.cookie_domain')); // ← يحذف الكوكي من المتصفح
+            ->withoutCookie('token', '/', config('app.cookie_domain')) // ← يحذف الكوكي من المتصفح
+            ->withoutCookie('token'); // ← ويحذف القديم لو موجود على api.urbanfit.art
     }
 }

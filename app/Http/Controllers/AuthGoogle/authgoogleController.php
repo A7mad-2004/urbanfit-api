@@ -49,12 +49,13 @@ class authgoogleController extends Controller
 
             // التوكن بالكوكي، والرابط فيه الدور بس عشان الفرونت يعرف وين يوجّه
             return redirect()->away($frontend . '/login?role=' . $user->role)
+                ->withoutCookie('token') // نمسح أي كوكي token قديم على api.urbanfit.art
                 ->cookie(
                     'token',                            // اسم الكوكي
                     $token,
                     60 * 24 * 7,                        // 7 أيام
                     '/',                                // path
-                    config('app.cookie_domain'),                               // domain
+                    config('app.cookie_domain'),        // domain
                     app()->environment('production'),   // secure
                     true,                               // HttpOnly
                     false,                              // raw
