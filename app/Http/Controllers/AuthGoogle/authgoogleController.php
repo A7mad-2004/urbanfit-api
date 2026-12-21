@@ -20,7 +20,7 @@ class authgoogleController extends Controller
     }
     public function callback(Request $request)
     {
-        $frontend = env('FRONTEND_URL', 'http://localhost:3000');
+        $frontend = config('app.frontend_url');
 
         try {
             $googleUser = Socialite::driver('google')->user();
